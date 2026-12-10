@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const domains = [
   { title: "VAPT", detail: "Build foundations in authorized web, API, network, Android, and infrastructure security assessment." },
   { title: "Enterprise Offensive Security", detail: "Understand enterprise identity, operating systems, infrastructure, and cloud security from a controlled lab perspective." },
@@ -7,7 +9,7 @@ const domains = [
 
 export default function HomePage() {
   return <div className="shell">
-    <header className="topbar"><div className="brand">EO<span>SP</span></div><div className="status">Enterprise Security Learning Workspace</div></header>
+    <header className="topbar"><div className="brand">EO<span>SP</span></div><div className="nav-actions"><Link className="nav-link" href="/login">Sign in</Link><Link className="primary-button" href="/register">Get started</Link></div></header>
     <main>
       <div className="eyebrow">Learn · Practice · Document</div>
       <h1>Build security skills with structure and purpose.</h1>
