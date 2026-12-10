@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { addBookmark, completeModule, getAssessment, getModule, submitAssessment } from "@/lib/api";
-import type { Assessment, AssessmentResult } from "@/lib/types";
+import type { Assessment, AssessmentResult, ModuleDetail } from "@/lib/types";
 import { getLesson } from "@/content/curriculum";
 
 export default function ModuleLearningPage() {
@@ -13,6 +13,7 @@ export default function ModuleLearningPage() {
   const moduleId = params.moduleId;
   const lesson = getLesson(moduleId);
   const { user, token } = useAuth();
+  const [moduleData, setModuleData] = useState<ModuleDetail | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AssessmentResult | null>(null);
@@ -26,7 +27,7 @@ export default function ModuleLearningPage() {
   useEffect(() => {
     if (!token || !lesson) return;
     let active = true;
-    getModule(token, moduleId).then(data => { if (active) setCompleted(data.is_completed); })
+    getModule(token, moduleId).then(data => { if (active) { setModuleData(data); setCompleted(data.is_completed); } })
       .catch(() => { if (active) setProgressUnavailable(true); });
     getAssessment(token, moduleId).then(data => { if (active) setAssessment(data); })
       .catch(() => { if (active) setAssessment(null); });
@@ -72,19 +73,20 @@ export default function ModuleLearningPage() {
   if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   if (!lesson) return <main className="workspace"><section className="panel"><h1>Lesson not found</h1><p className="muted">This lesson is not included in the current published curriculum.</p><Link className="text-link" href="/modules">Back to curriculum</Link></section></main>;
 
-  const domainTitle = ({vapt:"VAPT",enterprise:"Enterprise Offensive Security","red-team":"Red Team Operations","ai-security":"AI & LLM Security"} as const)[lesson.domain];
+  const displayLesson = moduleData ?? lesson;
+  const domainTitle = ({vapt:"VAPT",enterprise:"Enterprise Offensive Security","red-team":"Red Team Operations","ai-security":"AI & LLM Security"} as const)[displayLesson.domain];
 
   return <main className="workspace lesson-reader">
     <div className="breadcrumbs"><Link href="/modules">Curriculum</Link><span>/</span><span>{domainTitle}</span><span>/</span><span>{lesson.title}</span></div>
-    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {lesson.level} · Curriculum v0.1.0</div><h1>{lesson.title}</h1><p className="muted">{lesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
-    {progressUnavailable && <p className="note">Lesson content is available. Progress status is temporarily unavailable from the account service.</p>}
-    <section className="panel lesson-objectives"><div className="eyebrow">WHAT YOU WILL LEARN</div><h2>Learning objectives</h2><ul className="objective-list">{lesson.objectives.map(item => <li key={item}>{item}</li>)}</ul></section>
-    {lesson.sections.map((section,index) => <section className="lesson-section" key={section.title}>
+    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {displayLesson.level} · Curriculum v0.1.0</div><h1>{displayLesson.title}</h1><p className="muted">{displayLesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
+    {progressUnavailable && <p className="note">The live lesson service is unavailable. Showing the bundled reference lesson until the connection is restored.</p>}
+    <section className="panel lesson-objectives"><div className="eyebrow">WHAT YOU WILL LEARN</div><h2>Learning objectives</h2><ul className="objective-list">{displayLesson.objectives.map(item => <li key={item}>{item}</li>)}</ul></section>
+    {displayLesson.sections.map((section,index) => <section className="lesson-section" key={section.title}>
       <div className="section-number">{String(index+1).padStart(2,"0")}</div>
       <div className="lesson-section-content"><div className="section-heading"><h2>{section.title}</h2><button className="secondary-button" disabled={bookmarking===section.title} onClick={()=>saveBookmark(section.title)}>{bookmarking===section.title?"Saving…":"Save section"}</button></div><p>{section.body}</p></div>
     </section>)}
     <section className="panel">
-      <div className="eyebrow">REVIEW</div><h2>Key takeaways</h2><ul className="objective-list">{lesson.takeaways.map(item=><li key={item}>{item}</li>)}</ul>
+      <div className="eyebrow">REVIEW</div><h2>Key takeaways</h2><ul className="objective-list">{displayLesson.takeaways.map(item=><li key={item}>{item}</li>)}</ul>
     </section>
     <section className="panel lesson-activity">
       <div className="eyebrow">SAFE LEARNING ACTIVITY</div><h2>Apply the concepts responsibly</h2><p>{lesson.safeActivity}</p>
