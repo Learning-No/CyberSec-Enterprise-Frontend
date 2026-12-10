@@ -5,42 +5,41 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { getModules } from "@/lib/api";
 import type { ModuleSummary } from "@/lib/types";
-
-const domainLabels: Record<string, string> = {
-  vapt: "VAPT",
-  enterprise: "Enterprise Offensive Security",
-  "red-team": "Red Team Operations",
-  "ai-security": "AI & LLM Security",
-};
+import { domains, lessons } from "@/content/curriculum";
 
 export default function ModulesPage() {
   const { user, token } = useAuth();
-  const [modules, setModules] = useState<ModuleSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [progress, setProgress] = useState<ModuleSummary[]>([]);
+  const [progressUnavailable, setProgressUnavailable] = useState(false);
 
   useEffect(() => {
-    if (!token) { setLoading(false); return; }
-    getModules(token).then(setModules).catch(reason => setError(reason instanceof Error ? reason.message : "Unable to load modules.")).finally(() => setLoading(false));
+    if (!token) return;
+    let active = true;
+    getModules(token).then(items => { if (active) setProgress(items); })
+      .catch(() => { if (active) setProgressUnavailable(true); });
+    return () => { active = false; };
   }, [token]);
 
   if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><p className="muted">Sign in to access your curriculum.</p><Link className="primary-button" href="/login">Sign in</Link></section></main>;
-  const domains = ["vapt", "enterprise", "red-team", "ai-security"];
+
   return <main className="workspace">
-    <div className="page-heading"><div><div className="eyebrow">Your curriculum</div><h1>Learning modules</h1><p className="muted">A structured path across four security domains and 16 modules.</p></div><Link className="secondary-button" href="/progress">View progress</Link></div>
-    {loading && <p className="muted">Loading curriculum…</p>}
-    {error && <p className="form-error" role="alert">{error}</p>}
-    {!loading && !error && domains.map(domain => {
-      const group = modules.filter(module => module.domain === domain);
-      return <section className="module-group" key={domain}>
-        <div className="section-heading"><h2>{domainLabels[domain]}</h2><span className="muted">{group.filter(item => item.is_completed).length}/{group.length} completed</span></div>
-        <div className="module-grid">{group.map(module => <article className="module-card" key={module.id}>
-          <div className="module-card-top"><span className="eyebrow">{module.level}</span><span className={module.is_completed ? "completion-pill done" : "completion-pill"}>{module.is_completed ? "Completed" : "Not started"}</span></div>
-          <h3>{module.title}</h3>
-          <ul>{module.objectives.slice(0, 2).map(objective => <li key={objective}>{objective}</li>)}</ul>
-          {module.assessment_score !== null && <p className="muted">Latest assessment: {module.assessment_score}%</p>}
-          <Link className="text-link" href={`/modules/${module.id}`}>Open module →</Link>
-        </article>)}</div>
+    <div className="page-heading"><div><div className="eyebrow">Canonical curriculum · v{ "0.1.0" }</div><h1>Learning modules</h1><p className="muted">Explore all 16 published modules across four structured learning domains.</p></div><Link className="secondary-button" href="/progress">View progress</Link></div>
+    {progressUnavailable && <p className="note" role="status">Curriculum content is available. Learner progress could not be loaded from the service right now.</p>}
+    {domains.map(domain => {
+      const group = domain.moduleIds.map(id => lessons.find(lesson => lesson.id === id)).filter((lesson): lesson is (typeof lessons)[number] => Boolean(lesson));
+      const completed = group.filter(lesson => progress.find(item => item.id === lesson.id)?.is_completed).length;
+      return <section className="module-group" key={domain.id}>
+        <div className="section-heading"><div><div className="eyebrow">{domain.id.replace("-", " ").toUpperCase()}</div><h2>{domain.title}</h2><p className="muted">{domain.description}</p></div><span className="muted">{completed}/{group.length} completed</span></div>
+        <div className="module-grid">{group.map(lesson => {
+          const status = progress.find(item => item.id === lesson.id);
+          return <article className="module-card" key={lesson.id}>
+            <div className="module-card-top"><span className="eyebrow">{lesson.level}</span><span className={status?.is_completed ? "completion-pill done" : "completion-pill"}>{status?.is_completed ? "Completed" : "Available"}</span></div>
+            <h3>{lesson.title}</h3><p className="muted">{lesson.summary}</p>
+            <ul>{lesson.objectives.slice(0, 3).map(objective => <li key={objective}>{objective}</li>)}</ul>
+            {status?.assessment_score !== null && status?.assessment_score !== undefined && <p className="muted">Latest assessment: {status.assessment_score}%</p>}
+            <Link className="text-link" href={`/modules/${lesson.id}`}>Open lesson →</Link>
+          </article>;
+        })}</div>
       </section>;
     })}
   </main>;
