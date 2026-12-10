@@ -31,7 +31,7 @@ export default function ModulesPage() {
       const group = domain.moduleIds.map(id => lessons.find(lesson => lesson.id === id)).filter((lesson): lesson is (typeof lessons)[number] => Boolean(lesson)).filter(lesson => `${lesson.title} ${lesson.summary} ${lesson.objectives.join(" ")}`.toLowerCase().includes(query.toLowerCase()));
       if (group.length === 0) return null;
       const completed = group.filter(lesson => progress.find(item => item.id === lesson.id)?.is_completed).length;
-      return <section className="module-group" key={domain.id}>
+      return <section className="module-group" id={domain.id} key={domain.id}>
         <div className="section-heading"><div><div className="eyebrow">{domain.id.replace("-", " ").toUpperCase()}</div><h2>{domain.title}</h2><p className="muted">{domain.description}</p></div><span className="muted">{completed}/{group.length} completed</span></div>
         <div className="module-grid">{group.map(lesson => {
           const status = progress.find(item => item.id === lesson.id);
