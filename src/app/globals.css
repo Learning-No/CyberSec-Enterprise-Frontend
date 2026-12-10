@@ -409,3 +409,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lesson-markdown th,.lesson-markdown td{padding:10px 12px;border:1px solid var(--border);text-align:left;vertical-align:top}
 .lesson-markdown th{background:var(--panel);color:var(--text)}
 .lesson-markdown td{color:var(--muted)}
+
+
+/* Local portfolio and community draft collections */
+.local-entry-form{margin:22px 0}
+.local-entry-list{display:grid;gap:14px}
+.local-entry-card h2{font-size:18px;margin:0}
+.local-entry-card .section-heading{align-items:center}
+.local-entry-body{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);line-height:1.75;margin:14px 0}
+.local-entry-form .auth-form{max-width:850px}
+.local-entry-form .auth-form textarea{resize:vertical;min-height:120px}
