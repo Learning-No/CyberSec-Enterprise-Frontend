@@ -51,6 +51,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <button className="primary-button" type="submit" disabled={busy}>{busy ? "Opening workspace…" : registering ? "Create local profile" : "Open workspace"}</button>
     </form>
     <p className="auth-switch">{registering ? "Already have a local profile?" : "New to EOSP?"} <Link className="text-link" href={registering ? "/login" : "/register"}>{registering ? "Sign in" : "Create a profile"}</Link></p>
-    <p className="auth-footnote">Standalone preview only. No backend connection, remote account, or secure authentication is active. Clearing this browser's site data resets the demo.</p>
+    <p className="auth-footnote">Standalone preview only. No backend connection, remote account, or secure authentication is active. Clearing this browser&apos;s site data resets the demo.</p>
   </section>;
 }
