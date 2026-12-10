@@ -19,3 +19,25 @@ h1 { max-width:800px; margin:18px 0; font:600 clamp(38px,7vw,72px)/1.04 "Space G
 .card h2 { font:600 18px "Space Grotesk",sans-serif; margin:0 0 10px; }
 .card p { color:var(--muted); line-height:1.6; margin:0; font-size:14px; }
 .note { margin-top:32px; padding:16px 18px; border-left:3px solid var(--accent); background:#17131a; color:#c8cbd2; line-height:1.6; }
+.nav-actions { display:flex; gap:10px; align-items:center; }
+.nav-link { color:var(--muted); font-size:14px; padding:9px 13px; border:1px solid var(--line); border-radius:9px; }
+.nav-link:hover, .text-link:hover { color:#fff; border-color:#7d424b; }
+.primary-button, .secondary-button { display:inline-flex; justify-content:center; align-items:center; border:0; border-radius:10px; padding:12px 18px; cursor:pointer; font-weight:700; }
+.primary-button { background:var(--accent); color:#fff; }
+.primary-button:disabled { opacity:.65; cursor:wait; }
+.secondary-button { background:#222936; color:var(--text); border:1px solid var(--line); }
+.button-link { margin-top:12px; }
+.text-link { color:#ff929a; text-decoration:underline; text-underline-offset:3px; }
+.auth-page { min-height:100vh; display:grid; place-items:center; padding:36px 18px; }
+.auth-panel { width:min(100%,520px); padding:clamp(24px,5vw,42px); border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,#151a24,#0d1017); box-shadow:0 24px 80px #0008; }
+.auth-panel h1 { font-size:clamp(34px,6vw,52px); margin:14px 0; }
+.auth-copy { color:var(--muted); line-height:1.65; }
+.auth-form { display:grid; gap:18px; margin-top:28px; }
+.auth-form label { display:grid; gap:8px; font-size:14px; color:#dce1e9; }
+.auth-form input { width:100%; background:#090c12; border:1px solid #343d4b; border-radius:9px; color:var(--text); padding:13px 14px; outline:none; }
+.auth-form input:focus { border-color:#e34b57; box-shadow:0 0 0 3px #e34b5725; }
+.auth-form small, .auth-footnote { color:var(--muted); font-size:12px; line-height:1.5; }
+.auth-switch { margin-top:22px; color:var(--muted); font-size:14px; }
+.form-error { color:#ff9da4; background:#35191e; padding:11px 13px; border-radius:8px; margin:0; font-size:14px; }
+.auth-footnote { border-top:1px solid var(--line); padding-top:14px; margin-top:20px; }
+@media (max-width:560px) { .topbar { align-items:flex-start; gap:14px; flex-direction:column; } .nav-actions { width:100%; } }
