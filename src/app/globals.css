@@ -130,6 +130,7 @@ h2, h3 { font-family:"Space Grotesk",sans-serif; }
   --panel-raised: #162235;
   --panel-soft: #1b2a40;
   --line: #293b53;
+  --border: #293b53;
   --text: #f3f7fc;
   --muted: #b4c2d4;
   --subtle: #8293a9;
@@ -209,13 +210,13 @@ button, input, select, textarea { font: inherit; }
 .app-content .breadcrumbs a { color:#83b7ff; }
 .app-content .admin-table th { color:#91a8c4; }
 .app-content .admin-table td { border-color:#293b53; }
-.sidebar-collapsed { grid-template-columns:78px minmax(0,1fr); }
-.sidebar-collapsed .app-sidebar { width:78px; padding-inline:10px; }
+.sidebar-collapsed { grid-template-columns:88px minmax(0,1fr); }
+.sidebar-collapsed .app-sidebar { width:88px; padding-inline:8px; }
 .sidebar-collapsed .brand-word,.sidebar-collapsed .sidebar-user-copy,.sidebar-collapsed .nav-group-label,.sidebar-collapsed .sidebar-link span,.sidebar-collapsed .sidebar-safety span,.sidebar-collapsed .sidebar-home-link { display:none; }
-.sidebar-collapsed .sidebar-brand-row { justify-content:center; padding-inline:0; }
+.sidebar-collapsed .sidebar-brand-row { justify-content:space-between; gap:4px; padding-inline:0; }
 .sidebar-collapsed .sidebar-user { justify-content:center; padding-inline:0; }
 .sidebar-collapsed .sidebar-link { justify-content:center; padding-inline:0; }
-.sidebar-collapsed .desktop-collapse { display:none; }
+.sidebar-collapsed .sidebar-brand { flex:0 0 auto; }\n.sidebar-collapsed .brand-mark { width:32px; height:32px; }\n.sidebar-collapsed .desktop-collapse { display:grid; width:30px; height:30px; flex:none; }
 .public-shell { min-height:100vh; overflow:hidden; background:radial-gradient(ellipse at 75% 8%,#12305a 0,transparent 36%),#080d16; }
 .public-nav { max-width:1320px; margin:auto; min-height:82px; padding:0 32px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #24364d; }
 .public-brand { display:flex; align-items:center; gap:12px; color:#f4f8ff; font-weight:850; font-size:20px; letter-spacing:.06em; }
@@ -264,7 +265,7 @@ button, input, select, textarea { font: inherit; }
   .mobile-close,.mobile-menu-button { display:grid; }
   .desktop-collapse { display:none; }
   .sidebar-collapsed .brand-word,.sidebar-collapsed .sidebar-user-copy,.sidebar-collapsed .nav-group-label,.sidebar-collapsed .sidebar-link span,.sidebar-collapsed .sidebar-safety span,.sidebar-collapsed .sidebar-home-link { display:initial; }
-  .sidebar-collapsed .sidebar-brand-row { justify-content:space-between; }
+  .sidebar-collapsed .sidebar-brand-row { justify-content:space-between; }\n  .sidebar-collapsed .desktop-collapse { display:none; }
   .sidebar-collapsed .sidebar-user { justify-content:flex-start; }
   .sidebar-collapsed .sidebar-link { justify-content:flex-start; padding-inline:11px; }
   .app-topbar { min-height:66px; padding:10px 16px; }
@@ -354,3 +355,18 @@ button, input, select, textarea { font: inherit; }
   .lesson-section .section-heading { align-items:flex-start; flex-direction:column; }
   .lesson-section .section-heading h2 { font-size:18px; }
 }
+
+
+/* Route feedback and recovery states */
+.route-state { max-width:760px; margin:clamp(32px,8vh,90px) auto; padding:clamp(24px,5vw,42px); }
+.route-state h1 { margin:14px 0; font-size:clamp(30px,4vw,44px); }
+.route-state .muted { max-width:620px; }
+.loading-indicator { width:34px; height:34px; margin:24px 0 12px; border:3px solid #29415f; border-top-color:#60a5fa; border-radius:50%; animation:eosp-spin .8s linear infinite; }
+@keyframes eosp-spin { to { transform:rotate(360deg); } }
+button:disabled { cursor:not-allowed; opacity:.62; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #80b5ff; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .loading-indicator { animation:none; border-top-color:#60a5fa; } }
+
+.skip-link { position:fixed; top:12px; left:12px; z-index:100; padding:11px 15px; border:1px solid #5788c3; border-radius:9px; color:#fff; background:#142b49; transform:translateY(-160%); }
+.skip-link:focus { transform:translateY(0); }
+.app-content:focus { outline:none; }
