@@ -36,7 +36,6 @@ export const completeModule = (token: string, id: string) => apiRequest<{ module
 export const getAssessment = (token: string, id: string) => apiRequest<Assessment>(`/modules/${encodeURIComponent(id)}/assessment`, token);
 export const submitAssessment = (token: string, id: string, answers: Record<string, string>) => apiRequest<AssessmentResult>(`/modules/${encodeURIComponent(id)}/assessment/submit`, token, { method: "POST", body: JSON.stringify({ answers }) });
 
-
 export const getBookmarks = (token: string) => apiRequest<Bookmark[]>("/bookmarks/me", token);
 export const addBookmark = (token: string, module_id: string, section_title: string) =>
   apiRequest<Bookmark>("/bookmarks/me", token, { method: "POST", body: JSON.stringify({ module_id, section_title }) });
@@ -60,6 +59,7 @@ export const getContentReleases = (token: string, state = "pending") =>
   apiRequest<ContentRelease[]>(`/admin/content-releases?state=${encodeURIComponent(state)}&offset=0&limit=100`, token);
 export const reviewContentRelease = (token: string, id: string, status: "approved" | "changes_requested" | "rejected", reviewer_notes: string) =>
   apiRequest<ContentRelease>(`/admin/content-releases/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify({ status, reviewer_notes }) });
+export const getAuditLogs = (token: string) => apiRequest<AuditLog[]>("/admin/audit-logs?offset=0&limit=100", token);
 
 export const submitContentProposal = (token: string, payload: { module_id: string; title: string; version: string; change_notes: string }) =>
   apiRequest<ContentRelease>("/admin/content-releases", token, { method: "POST", body: JSON.stringify(payload) });
