@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { completeModule, getAssessment, getModule, submitAssessment } from "@/lib/api";
+import { addBookmark, completeModule, getAssessment, getModule, submitAssessment } from "@/lib/api";
 import type { Assessment, AssessmentResult, ModuleDetail } from "@/lib/types";
 
 export default function ModuleLearningPage() {
@@ -17,6 +17,8 @@ export default function ModuleLearningPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [bookmarking, setBookmarking] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -40,6 +42,14 @@ export default function ModuleLearningPage() {
     try { await completeModule(token, moduleId); const refreshed = await getModule(token, moduleId); setModule(refreshed); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save progress."); }
     finally { setBusy(false); }
+  }
+
+  async function saveBookmark(sectionTitle: string) {
+    if (!token) return;
+    setBookmarking(sectionTitle); setNotice(""); setError("");
+    try { await addBookmark(token, moduleId, sectionTitle); setNotice("Section saved to your bookmarks."); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save bookmark."); }
+    finally { setBookmarking(""); }
   }
 
   async function handleAssessment(event: React.FormEvent<HTMLFormElement>) {
