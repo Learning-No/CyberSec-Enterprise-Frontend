@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root { color-scheme: dark; --bg: #090b10; --panel: #11151e; --line: #252c38; --text: #f3f5f8; --muted: #9aa5b5; --accent: #e34b57; }
 * { box-sizing: border-box; }
