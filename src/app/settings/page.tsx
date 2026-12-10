@@ -10,7 +10,7 @@ export default function SettingsPage() {
   function resetLocalWorkspace() {
     if (!window.confirm("Reset local EOSP progress, practice scores, bookmarks, assignments, review records, and private workspace notes on this browser? Your demo sign-in will remain active.")) return;
     localStorage.removeItem("eosp-standalone-workspace-v1");
-    for (const key of Object.keys(localStorage)) if (key.startsWith("eosp-workspace-")) localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage)) if ((key.startsWith("eosp-workspace-") || key.startsWith("eosp-collection-"))) localStorage.removeItem(key);
     setNotice("Local learning data has been reset in this browser. Refresh the page to see the cleared totals.");
   }
   return <main className="workspace feature-workspace">
