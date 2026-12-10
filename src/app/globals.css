@@ -354,3 +354,14 @@ button, input, select, textarea { font: inherit; }
   .lesson-section .section-heading { align-items:flex-start; flex-direction:column; }
   .lesson-section .section-heading h2 { font-size:18px; }
 }
+
+
+/* Route feedback and recovery states */
+.route-state { max-width:760px; margin:clamp(32px,8vh,90px) auto; padding:clamp(24px,5vw,42px); }
+.route-state h1 { margin:14px 0; font-size:clamp(30px,4vw,44px); }
+.route-state .muted { max-width:620px; }
+.loading-indicator { width:34px; height:34px; margin:24px 0 12px; border:3px solid #29415f; border-top-color:#60a5fa; border-radius:50%; animation:eosp-spin .8s linear infinite; }
+@keyframes eosp-spin { to { transform:rotate(360deg); } }
+button:disabled { cursor:not-allowed; opacity:.62; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #80b5ff; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .loading-indicator { animation:none; border-top-color:#60a5fa; } }
