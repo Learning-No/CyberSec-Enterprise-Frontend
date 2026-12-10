@@ -1,12 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => {
-    // Keep runtime details out of the learner-facing interface.
-  }, []);
-
   return <main className="workspace">
     <section className="panel route-state" role="alert">
       <span className="eyebrow">UNEXPECTED ERROR</span>
