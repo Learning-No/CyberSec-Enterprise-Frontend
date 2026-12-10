@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
