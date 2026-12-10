@@ -1,4 +1,4 @@
-import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary, AssignmentSubmission, Bookmark, LearningHistoryItem } from "./types";
+import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary, AssignmentSubmission, Bookmark, LearningHistoryItem, AdminUser, AdminOverview, ContentRelease, AuditLog } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
@@ -40,3 +40,15 @@ export const getInstructorAssignments = (token: string) => apiRequest<Assignment
 export const reviewAssignment = (token: string, id: string, payload: { status: "reviewed" | "revision_requested"; feedback: string }) =>
   apiRequest<AssignmentSubmission>(`/instructor/assignments/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify(payload) });
 export const getLearningHistory = (token: string) => apiRequest<LearningHistoryItem[]>("/history/me", token);
+
+export const getAdminOverview = (token: string) => apiRequest<AdminOverview>("/admin/overview", token);
+export const getAdminUsers = (token: string) => apiRequest<AdminUser[]>("/users/?offset=0&limit=100", token);
+export const updateAdminUserRole = (token: string, id: string, role: AdminUser["role"]) =>
+  apiRequest<AdminUser>(`/users/${encodeURIComponent(id)}/role`, token, { method: "PATCH", body: JSON.stringify({ role }) });
+export const updateAdminUserStatus = (token: string, id: string, is_active: boolean) =>
+  apiRequest<AdminUser>(`/users/${encodeURIComponent(id)}/status`, token, { method: "PATCH", body: JSON.stringify({ is_active }) });
+export const getContentReleases = (token: string, state = "pending") =>
+  apiRequest<ContentRelease[]>(`/admin/content-releases?state=${encodeURIComponent(state)}&offset=0&limit=100`, token);
+export const reviewContentRelease = (token: string, id: string, status: "approved" | "changes_requested" | "rejected", reviewer_notes: string) =>
+  apiRequest<ContentRelease>(`/admin/content-releases/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify({ status, reviewer_notes }) });
+export const getAuditLogs = (token: string) => apiRequest<AuditLog[]>("/admin/audit-logs?offset=0&limit=100", token);
