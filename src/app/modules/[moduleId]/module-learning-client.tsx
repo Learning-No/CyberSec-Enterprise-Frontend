@@ -76,9 +76,9 @@ export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
 
   return <main className="workspace lesson-reader">
     <div className="breadcrumbs"><Link href="/modules">Curriculum</Link><span>/</span><span>{domainTitle}</span><span>/</span><span>{lesson.title}</span></div>
-    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {displayLesson.level} · Curriculum v0.2.0</div><h1>{displayLesson.title}</h1><p className="muted">{displayLesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
+    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {displayLesson.level} · {lesson.estimatedMinutes} min · Curriculum v0.2.0</div><h1>{displayLesson.title}</h1><p className="muted">{displayLesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
     {progressUnavailable && <p className="note">The lesson service could not load. The bundled local lesson is being shown instead.</p>}
-    <section className="panel lesson-objectives"><div className="eyebrow">WHAT YOU WILL LEARN</div><h2>Learning objectives</h2><ul className="objective-list">{displayLesson.objectives.map(item => <li key={item}>{item}</li>)}</ul></section>
+    <section className="panel lesson-objectives"><div className="eyebrow">WHAT YOU WILL LEARN · {lesson.estimatedMinutes} MINUTES</div><h2>Learning objectives</h2>{lesson.prerequisites.length > 0 && <p className="muted">Prerequisites: {lesson.prerequisites.join(", ")}</p>}<ul className="objective-list">{displayLesson.objectives.map(item => <li key={item}>{item}</li>)}</ul></section>
     {displayLesson.sections.map((section,index) => <section className="lesson-section" key={section.title}>
       <div className="section-number">{String(index+1).padStart(2,"0")}</div>
       <div className="lesson-section-content"><div className="section-heading"><h2>{section.title}</h2><button className="secondary-button" disabled={bookmarking===section.title} onClick={()=>saveBookmark(section.title)}>{bookmarking===section.title?"Saving…":"Save section"}</button></div><LessonMarkdown markdown={section.body}/></div>
@@ -87,8 +87,8 @@ export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
       <div className="eyebrow">REVIEW</div><h2>Key takeaways</h2><ul className="objective-list">{displayLesson.takeaways.map(item=><li key={item}>{item}</li>)}</ul>
     </section>
     <section className="panel lesson-activity">
-      <div className="eyebrow">SAFE LEARNING ACTIVITY</div><h2>Apply the concepts responsibly</h2><p>{lesson.safeActivity}</p>
-      <div className="lesson-callout"><strong>Completion criteria</strong><p>{lesson.completionCriteria}</p></div>
+      <div className="eyebrow">SAFE LEARNING ACTIVITY</div><h2>Apply the concepts responsibly</h2><LessonMarkdown markdown={lesson.safeActivity}/>
+      <div className="lesson-callout"><strong>Completion criteria</strong><LessonMarkdown markdown={lesson.completionCriteria}/></div>
       <button className="primary-button button-link" onClick={markComplete} disabled={busy||completed}>{busy?"Saving…":completed?"Lesson completed":"Mark lesson complete"}</button>
     </section>
     {assessment && <section className="panel assessment-panel">
