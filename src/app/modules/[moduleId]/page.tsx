@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
-import { completeModule, getAssessment, getModule, submitAssessment } from "@/lib/api";
+import { addBookmark, completeModule, getAssessment, getModule, submitAssessment } from "@/lib/api";
 import type { Assessment, AssessmentResult, ModuleDetail } from "@/lib/types";
 
 export default function ModuleLearningPage() {
@@ -17,6 +17,8 @@ export default function ModuleLearningPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [bookmarking, setBookmarking] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -40,6 +42,14 @@ export default function ModuleLearningPage() {
     try { await completeModule(token, moduleId); const refreshed = await getModule(token, moduleId); setModule(refreshed); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save progress."); }
     finally { setBusy(false); }
+  }
+
+  async function saveBookmark(sectionTitle: string) {
+    if (!token) return;
+    setBookmarking(sectionTitle); setNotice(""); setError("");
+    try { await addBookmark(token, moduleId, sectionTitle); setNotice("Section saved to your bookmarks."); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save bookmark."); }
+    finally { setBookmarking(""); }
   }
 
   async function handleAssessment(event: React.FormEvent<HTMLFormElement>) {
@@ -66,7 +76,7 @@ export default function ModuleLearningPage() {
       <h2>Learning objectives</h2><ul className="objective-list">{module.objectives.map(item => <li key={item}>{item}</li>)}</ul>
     </section>
     {module.sections.map((section, index) => <section className="lesson-section" key={section.title}>
-      <div className="section-number">{String(index + 1).padStart(2, "0")}</div><div><h2>{section.title}</h2><p>{section.body}</p></div>
+      <div className="section-number">{String(index + 1).padStart(2, "0")}</div><div><div className="section-heading"><h2>{section.title}</h2><button className="secondary-button" disabled={bookmarking === section.title} onClick={() => saveBookmark(section.title)}>{bookmarking === section.title ? "Saving…" : "Save section"}</button></div><p>{section.body}</p></div>
     </section>)}
     <section className="panel">
       <h2>Key takeaways</h2><ul className="objective-list">{module.takeaways.map(item => <li key={item}>{item}</li>)}</ul>
@@ -85,6 +95,7 @@ export default function ModuleLearningPage() {
     </section>}
     {!assessment && <p className="note">A knowledge check for this module is being prepared. You can still complete the lesson and track your progress.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p className="note" role="status">{notice}</p>}
     <div className="page-footer"><Link className="text-link" href="/modules">← Back to all modules</Link><Link className="text-link" href="/progress">View my progress →</Link></div>
   </main>;
 }

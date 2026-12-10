@@ -37,3 +37,14 @@ export type AssessmentResult = {
   total_questions: number;
   feedback: { question_id: string; explanation: string }[];
 };
+
+export type Bookmark = { id: string; module_id: string; section_title: string; created_at: string };
+export type AssignmentSubmission = {
+  id: string; user_id: string; module_id: string; title: string; response_text: string;
+  status: "submitted" | "reviewed" | "revision_requested"; feedback: string | null;
+  reviewed_by: string | null; created_at: string; reviewed_at: string | null;
+};
+export type LearningHistoryItem = {
+  module_id: string; is_completed: boolean; assessment_score: number | null;
+  updated_at: string; completed_at: string | null;
+};
