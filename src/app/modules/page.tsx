@@ -24,7 +24,7 @@ export default function ModulesPage() {
   if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><p className="muted">Sign in to access your curriculum.</p><Link className="primary-button" href="/login">Sign in</Link></section></main>;
 
   return <main className="workspace">
-    <div className="page-heading"><div><div className="eyebrow">Canonical curriculum · v{ "0.1.0" }</div><h1>Learning modules</h1><p className="muted">Explore the full 16-module curriculum. Search by title, topic, or learning objective.</p></div><Link className="secondary-button" href="/progress">View progress</Link></div>
+    <div className="page-heading"><div><div className="eyebrow">Canonical curriculum · v{ "0.2.0" }</div><h1>Learning modules</h1><p className="muted">Explore the full 16-module curriculum. Search by title, topic, or learning objective.</p></div><Link className="secondary-button" href="/progress">View progress</Link></div>
     <div className="workspace-toolbar"><label className="workspace-search">Search curriculum<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search modules and topics…" /></label><span className="muted">{lessons.filter(item => `${item.title} ${item.summary} ${item.objectives.join(" ")}`.toLowerCase().includes(query.toLowerCase())).length} matching modules</span></div>
     {progressUnavailable && <p className="note" role="status">Local progress could not be read. Curriculum content remains available.</p>}
     {domains.map(domain => {
