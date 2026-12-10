@@ -1,0 +1,1476 @@
+{
+  "version": "0.4.0",
+  "generatedFrom": "CyberSec-Enterprise-Content/feature/expanded-curriculum-lessons",
+  "lessons": [
+    {
+      "id": "web-security-foundations",
+      "title": "Web Security Foundations",
+      "domain": "vapt",
+      "level": "foundation",
+      "prerequisites": [],
+      "estimatedMinutes": 75,
+      "objectives": [
+        "Explain the browser, application, and server roles in a web request.",
+        "Distinguish authentication, authorization, validation, encoding, and session management.",
+        "Review common web security control failures using documented evidence.",
+        "Produce a clear, risk-based finding with practical remediation."
+      ],
+      "summary": "Web applications support banking, education, shopping, healthcare, and internal business work. A small design mistake can expose information or allow an action to be performed by the wrong person. A professional VAPT reviewer therefore studies how an application is designed, identifies where trust changes, checks whether security controls are consistently applied, and communicates evidence so the owner can fix the issue.\n\nThis module teaches the foundations from a defensive review perspective. Practice only in an instructor-provided sandbox or a deliberately designed local training application. Do not test public websites or systems belonging to another person or organization.",
+      "sections": [
+        {
+          "title": "1. How a web application works",
+          "body": "A web application commonly has a client, an application service, and one or more data services.\n\n- **Browser/client:** displays the interface and sends requests. It is not a trusted enforcement point because users can inspect and change client-side state.\n- **Web server or gateway:** receives connections, applies transport and routing rules, and forwards requests to application services.\n- **Application:** applies business rules, authenticates users, authorizes actions, validates data, and coordinates work.\n- **Data store:** holds application records. Access should be limited to the application identities and operations that need it.\n- **Monitoring:** records relevant security events and makes them available for investigation.\n\nA typical interaction includes a request method, a path, headers, and sometimes a body. The server returns a status code, headers, and a response body. HTTPS protects data while it travels between endpoints, but it does not automatically make application logic secure."
+        },
+        {
+          "title": "2. Identity and access control",
+          "body": "**Authentication** answers, “Who is making this request?” **Authorization** answers, “Is this identity allowed to perform this action on this resource?”\n\nThese checks must be applied on the server for every protected operation. Hiding a button, disabling a menu item, or storing a role name in browser code does not provide real authorization. The server must derive the authenticated identity from a trusted session or token and evaluate the requested action against policy.\n\nA useful review considers:\n- Whether sign-in and sign-out behavior is defined.\n- Whether sessions expire and can be revoked.\n- Whether sensitive actions require an appropriate level of verification.\n- Whether role and ownership checks occur on every relevant server route.\n- Whether access is removed when a person's role or employment status changes.\n\nUse synthetic accounts and records in a sandbox. Do not use another person's credentials or real customer data."
+        },
+        {
+          "title": "3. Input validation and output handling",
+          "body": "Input validation checks that submitted data matches expected types, lengths, formats, and business rules. Validation should happen on the server even if the browser also provides helpful feedback. A browser-side check improves usability; it cannot be trusted as the only control.\n\nOutput encoding ensures that untrusted data is displayed as data rather than interpreted as active content by the browser. The correct encoding depends on the output context. Use established framework protections and avoid building security controls from improvised string manipulation.\n\nA reviewer should ask:\n- Are accepted values defined for each field?\n- Are unexpected or oversized values handled safely?\n- Is user-provided content encoded for its display context?\n- Are database operations parameterized through the framework or data-access layer?\n- Are errors generic to the user while useful diagnostic details remain in protected logs?"
+        },
+        {
+          "title": "4. Sessions, secrets, and transport",
+          "body": "A session represents an authenticated interaction. Session identifiers must be protected from unnecessary exposure and handled with secure cookie settings where cookies are used. Applications should use secure transport, appropriate expiry, rotation after important identity changes, and server-side revocation.\n\nSecrets such as API keys, signing keys, and database credentials should not be placed in source code, public repositories, screenshots, or client-side bundles. Use a managed secret store and restrict which service identities can retrieve each secret. Rotate exposed credentials through the organization's approved process.\n\nHTTPS is necessary for protecting data in transit, but it does not replace authorization, safe storage, secure application logic, or monitoring."
+        },
+        {
+          "title": "5. Common review themes",
+          "body": "Use these categories to organize a review:\n\n| Review area | Defensive question | Evidence to record |\n|---|---|---|\n| Access control | Is each action checked server-side? | Role matrix, approved test result, relevant route |\n| Data protection | Is only necessary data returned? | Redacted response example and data classification |\n| Input handling | Are values validated on the server? | Field rules and safe test observations |\n| Output handling | Is untrusted content encoded? | Framework configuration and rendered result |\n| Session management | Are sessions protected and revocable? | Documented settings and test account behavior |\n| Error handling | Are sensitive internals hidden from users? | Redacted error behavior and logging design |\n| Logging | Can important events be investigated? | Event names, timestamps, retention, access controls |\n\nA single observation is not automatically a vulnerability. Confirm the expected behavior, relevant preconditions, and business context before writing a finding."
+        },
+        {
+          "title": "6. Safe review workflow",
+          "body": "1. **Confirm authorization:** obtain written permission, exact scope, approved accounts, permitted review methods, timing, and stop conditions.\n2. **Understand the design:** review diagrams, user roles, data classifications, and documented business flows.\n3. **Build a control checklist:** map each important flow to authentication, authorization, validation, data protection, and logging requirements.\n4. **Use a sandbox:** work with synthetic records and instructor-approved test cases only.\n5. **Record evidence carefully:** capture the minimum information needed; redact tokens, identifiers, personal data, and secrets.\n6. **Assess impact:** explain the affected asset, realistic consequence, required conditions, and uncertainty.\n7. **Recommend a fix:** name the control that should change and who should own it.\n8. **Retest through approval:** verify the fix in the approved environment and record the result.\n\nStop if the environment differs from the approved scope, data appears real or sensitive, availability is affected, or an unexpected system is reached. Notify the designated instructor or owner."
+        },
+        {
+          "title": "7. Writing a useful finding",
+          "body": "A useful finding contains:\n- **Title:** short and specific.\n- **Affected component:** application area or documented route.\n- **Observation:** what was seen, using non-sensitive evidence.\n- **Expected behavior:** the control that should apply.\n- **Impact:** the plausible business and technical consequence.\n- **Severity rationale:** likelihood, impact, exposure, and compensating controls.\n- **Recommendation:** a practical change, not just “make it secure.”\n- **Retest criteria:** what evidence would demonstrate that the issue is resolved.\n\nAvoid unsupported claims. If evidence is incomplete, state the limitation."
+        },
+        {
+          "title": "8. Deeper application security model",
+          "body": "A useful way to reason about a web application is to follow one request through every trust boundary. The browser collects input, but the server remains responsible for identity, authorization, validation, business rules, and data access. A page that hides a button from an ordinary user has improved usability, not enforced permission. The same action must be checked again by the server against the authenticated identity and the specific resource.\n\nSeparate the following questions during a review:\n\n- **Identity:** who is making the request, and how was that identity established?\n- **Permission:** may this identity perform this action on this object in this context?\n- **Input meaning:** does the value match the expected type, range, and business rule?\n- **Output context:** will returned data be interpreted as text, markup, a URL, or another format?\n- **State:** is the operation valid in the current workflow state?\n- **Accountability:** can an approved reviewer understand which event occurred without exposing secrets?\n\nThese controls are related but not interchangeable. Encryption does not correct a permission error; validation does not establish ownership; and logging does not prevent an unsafe action."
+        },
+        {
+          "title": "9. Review evidence and reasoning",
+          "body": "A review should connect each observation to a control requirement. For example, a fictional training application may define that a learner can view only their own submission. The evidence package might contain the role matrix, a synthetic user record, the expected permission statement, and a sanitized result from an instructor-provided test case. The reviewer records whether the result matches the rule and whether the evidence is sufficient.\n\nAvoid turning a single observation into a broad conclusion. State the exact component and condition observed, identify what was not tested, and distinguish a confirmed control gap from a design question that needs an owner response. A severity rating should explain likelihood, impact, exposure, and compensating controls rather than relying on a label alone."
+        },
+        {
+          "title": "10. Common misconceptions",
+          "body": "- HTTPS protects data in transit; it does not guarantee safe application authorization.\n- A hidden interface element is not a server-side access control.\n- A successful login does not mean every requested object belongs to that user.\n- A validation message in the browser does not replace server-side validation.\n- A scanner result is a lead for review, not proof of business impact.\n- A clean test result applies only to the scope, version, conditions, and evidence actually reviewed."
+        },
+        {
+          "title": "11. Extended practice deliverable",
+          "body": "Use a fictional web application specification with three roles and a synthetic set of records. Produce a control map with one row each for identity, object authorization, input handling, output handling, session management, and audit logging. For every row, state the requirement, evidence available, observed result, confidence, and recommended owner action. Finish with a short executive summary that separates confirmed facts from assumptions."
+        }
+      ],
+      "takeaways": [
+        "- **HTTP:** the request/response protocol used by web applications.",
+        "- **Authentication:** verification of identity.",
+        "- **Authorization:** permission evaluation for an action or resource.",
+        "- **Validation:** checking that input follows defined rules.",
+        "- **Output encoding:** representing data safely in its output context.",
+        "- **Session:** server-recognized state associated with an interaction.",
+        "- **Trust boundary:** a point where data or control crosses between components with different trust assumptions."
+      ],
+      "safeActivity": "In a local training application, review a fictional role matrix and a set of synthetic request/response examples supplied by an instructor. For each example, identify which control is responsible, what evidence supports your conclusion, and what remediation would be appropriate. Do not connect the exercise to public services or real accounts.\n\n**Deliverable:** a one-page review note containing scope, three control observations, one prioritized improvement, and retest criteria.",
+      "completionCriteria": "You can explain the request lifecycle, distinguish identity from permissions, describe server-side enforcement, identify safe evidence, and write a finding that another engineer can reproduce and remediate within the approved lab."
+    },
+    {
+      "id": "api-security-foundations",
+      "title": "API Security Foundations",
+      "domain": "vapt",
+      "level": "foundation",
+      "prerequisites": [
+        "- web-security-foundations"
+      ],
+      "estimatedMinutes": 70,
+      "objectives": [
+        "Explain API request processing and trust boundaries.",
+        "Distinguish authentication, function-level authorization, and object-level authorization.",
+        "Describe data minimization, validation, rate governance, and safe error handling.",
+        "Review an API contract and document defensive recommendations."
+      ],
+      "summary": "",
+      "sections": [
+        {
+          "title": "Why APIs need security review",
+          "body": "An application programming interface (API) allows software components to exchange data and request actions. Mobile apps, websites, partner systems, and internal services may all use APIs. An API can expose sensitive records or business functions, so it must apply the same security expectations as the user interface—and often more consistently because APIs are called directly by software.\n\nThis lesson is about understanding and reviewing controls. Use only approved API documentation, synthetic data, and instructor-provided sandbox services. Never probe public APIs or access data that is not yours."
+        },
+        {
+          "title": "1. API request lifecycle",
+          "body": "A typical API request includes a method, route, headers, and sometimes a structured body. The service should:\n1. Identify the caller through a trusted authentication mechanism.\n2. Determine whether the caller may use the requested function.\n3. Determine whether the caller may act on the specific object.\n4. Validate the submitted data and business rules.\n5. Perform only the approved operation.\n6. Return the minimum necessary response.\n7. Record relevant events without logging secrets.\n\nEach step is a separate control. A successful sign-in does not mean a caller can access every record or perform every operation."
+        },
+        {
+          "title": "2. Authentication and authorization layers",
+          "body": "**Authentication** establishes the caller's identity. **Function-level authorization** determines whether the caller's role may use an operation. **Object-level authorization** determines whether that caller may access the particular record. **Property-level authorization** determines which fields the caller may read or change.\n\nFor example, a fictional training service may allow a learner to view their own course profile while an instructor may review assigned learners. The service must make the decision using trusted server-side identity and policy. A record identifier supplied by a client is not proof of ownership.\n\nA review should inspect the documented role matrix and the approved test cases for:\n- Anonymous versus authenticated access.\n- Learner, instructor, and administrator capabilities.\n- Record ownership and assignment boundaries.\n- Fields that may be viewed or updated by each role.\n- How permission changes and revoked accounts are handled."
+        },
+        {
+          "title": "3. Data minimization and privacy",
+          "body": "An API should return only fields needed for the caller's task. Returning an entire database record “just in case” increases privacy and security risk. Responses should avoid internal implementation details, secrets, unnecessary identifiers, and personal information.\n\nReview:\n- Whether response schemas are explicit.\n- Whether each field has a business purpose.\n- Whether sensitive fields are excluded or masked for the role.\n- Whether logs and analytics avoid unnecessary personal data.\n- Whether retention and deletion follow the organization's policy.\n\nUse synthetic names and records in all learning examples."
+        },
+        {
+          "title": "4. Input validation and business rules",
+          "body": "An API must validate input on the server. Validation includes type, format, size, allowed values, relationships between fields, and business rules. A value can be syntactically valid but still violate the application's policy—for example, a status transition that is not allowed for the current role.\n\nUse established schema validation and parameterized data-access patterns. Treat client-provided values as untrusted, including identifiers, role labels, prices, account states, and timestamps. The server should derive security-sensitive facts from trusted sources rather than accepting them from the client."
+        },
+        {
+          "title": "5. Rate governance and availability",
+          "body": "Rate controls help protect services from accidental overload and abusive request patterns. The correct policy depends on the business function, user experience, and service capacity. Consider per-identity and per-operation limits, fair-use behavior, retry guidance, monitoring, and safe degradation.\n\nDo not attempt stress tests or high-volume requests in a live environment. Availability testing requires a separately approved test plan and controlled infrastructure. For ordinary learning, review a documented rate policy and analyze fictional event summaries."
+        },
+        {
+          "title": "6. Errors, tokens, and transport",
+          "body": "API errors should help legitimate clients recover without disclosing stack traces, internal hostnames, database details, or secrets. Use consistent status semantics and safe error messages. Diagnostic information belongs in protected logs with access controls.\n\nTokens and API keys are credentials. They should have limited scope, expiry where appropriate, secure storage, rotation, and revocation. Never paste real tokens into lesson notes, source control, issue trackers, or screenshots. HTTPS protects transport but does not correct weak authorization or unsafe data handling."
+        },
+        {
+          "title": "7. Reviewing an API contract",
+          "body": "An API contract describes routes, operations, input schemas, response schemas, authentication requirements, and error behavior. Review it alongside the business requirements and role matrix.\n\n| Area | Review question | Good evidence |\n|---|---|---|\n| Identity | How is the caller authenticated? | Documented scheme and safe configuration summary |\n| Function access | Which roles may call this operation? | Approved role matrix |\n| Object access | How is ownership or assignment verified? | Server-side policy description and sandbox result |\n| Properties | Which fields can each role read or update? | Request/response schema |\n| Validation | What constraints apply? | Schema and business-rule documentation |\n| Availability | What limits and retry behavior apply? | Rate policy and monitoring requirements |\n| Errors | Could responses expose internal data? | Redacted sample responses |\n| Audit | Which actions are recorded? | Event catalogue and retention policy |"
+        },
+        {
+          "title": "8. Safe review workflow",
+          "body": "1. Obtain written authorization and a precise API scope.\n2. Read the API contract and identify data classifications.\n3. Map roles to operations, objects, and fields.\n4. Review approved sandbox examples using synthetic data.\n5. Compare observed behavior with documented requirements.\n6. Record minimal, redacted evidence.\n7. Recommend a server-side control and define retest criteria.\n\nStop if a test reaches an unapproved service, exposes real personal information, or behaves outside the documented plan. Report the event to the instructor or system owner."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- API/service and version:\n- Approved environment and scope:\n- Operation under review:\n- Caller role and synthetic test identity:\n- Expected authorization decision:\n- Observed result:\n- Evidence reference (redacted):\n- Risk and business impact:\n- Recommended control:\n- Retest condition:"
+        },
+        {
+          "title": "9. API authorization decision model",
+          "body": "An API permission decision should consider more than whether a token is present. A useful review model asks: who is the caller, what action is requested, which object is involved, what relationship does the caller have to that object, and what business state applies? The service should evaluate these facts for every protected request. A role such as “support” may allow a limited set of support actions, but it should not automatically grant access to every customer's records.\n\nReview both function-level and object-level authorization. Function-level authorization asks whether the identity may use a capability. Object-level authorization asks whether the identity may use that capability on the specific record. Field-level controls add another layer: a caller may be allowed to view a record but not every internal field. These decisions should be documented in a permission matrix."
+        },
+        {
+          "title": "10. API contract quality",
+          "body": "A strong API contract describes:\n- Endpoint purpose, method, and expected caller role.\n- Required and optional fields, data types, limits, and accepted formats.\n- Authentication requirements and object ownership rules.\n- Success and error response schemas.\n- Pagination, sorting, and filtering behavior.\n- Rate and resource-use expectations.\n- Versioning, deprecation, and compatibility policy.\n- Data classification and retention expectations.\n\nA contract is a communication tool, not proof that runtime behavior matches the design. Compare the documented contract with sanitized, approved evidence from the training environment. Record differences and request owner confirmation when a behavior is ambiguous."
+        },
+        {
+          "title": "11. Error handling and operational observability",
+          "body": "Errors should help legitimate clients recover without disclosing implementation details, secrets, internal identifiers, or private records. Consistent status codes and structured error identifiers make support easier. Logs should record security-relevant context such as request correlation ID, actor reference, operation, outcome, and timestamp while avoiding authorization headers, passwords, session tokens, and unnecessary personal data.\n\nRate governance should be tied to business needs. Consider separate limits for expensive operations, authentication workflows, bulk exports, and ordinary reads. A safe review uses approved sample workloads and documented thresholds; it does not attempt to exhaust a live service."
+        },
+        {
+          "title": "12. Worked design review",
+          "body": "For a fictional training API that manages course submissions, write a permission table for learner, instructor, and administrator roles. Include list, read, create, update, review, and export actions. For each action, specify whether ownership or module assignment changes the decision. Then review a synthetic response schema and identify fields that are unnecessary for the caller. Recommend a minimal response and an audit event for each sensitive state change."
+        },
+        {
+          "title": "13. API review quality checklist",
+          "body": "Before closing a review, confirm that the evidence identifies the API version, environment, role, object relationship, expected result, observed result, and limitations. Confirm that sensitive values have been removed from notes. Every recommendation should name a control owner and a retest condition. A finding is not complete merely because an endpoint returned an error; the reviewer must explain whether the response demonstrates the intended policy."
+        }
+      ],
+      "takeaways": [
+        "Authentication is not authorization.",
+        "Function, object, and property checks solve different problems.",
+        "Client-supplied identifiers do not establish ownership.",
+        "Minimize response data and validate on the server.",
+        "Keep credentials out of logs and learning artifacts."
+      ],
+      "safeActivity": "Use an instructor-provided API contract for a fictional course platform. Review three sample operations: viewing a profile, updating a profile field, and viewing an assignment. For each operation, identify the required role, object ownership rule, permitted fields, and expected audit event. Write a short control review; do not send requests to an external API.",
+      "completionCriteria": "You can explain the API request lifecycle, map permissions to operations and records, assess data minimization, and write a clear review note using only authorized synthetic evidence."
+    },
+    {
+      "id": "network-security-foundations",
+      "title": "Network Security Foundations",
+      "domain": "vapt",
+      "level": "foundation",
+      "prerequisites": [],
+      "estimatedMinutes": 80,
+      "objectives": [
+        "Explain basic network components, addressing, services, and trust boundaries.",
+        "Interpret approved asset inventories and network-flow documentation.",
+        "Describe segmentation, secure configuration, and monitoring controls.",
+        "Prioritize network findings using evidence and business context."
+      ],
+      "summary": "Networks connect users, devices, applications, and services. A security reviewer needs to understand how systems are expected to communicate, who owns each asset, and which controls limit unnecessary access. The goal of a responsible review is not to explore unrelated networks; it is to compare approved design and configuration evidence with the organization's security requirements.\n\nAll practical work in this module must use instructor-provided diagrams, simulated records, or an isolated training network. Do not scan or test networks without explicit written authorization.",
+      "sections": [
+        {
+          "title": "1. Network building blocks",
+          "body": "A network is a set of connected systems that exchange data under defined rules.\n\n- **Endpoint:** a workstation, server, phone, or other connected device.\n- **Switch:** connects devices within a local network.\n- **Router:** forwards traffic between networks.\n- **Firewall:** enforces permitted or denied traffic rules.\n- **DNS:** translates names into network addresses.\n- **DHCP:** provides network configuration to clients.\n- **Proxy or gateway:** mediates selected traffic between clients and services.\n- **Monitoring platform:** collects network and security events for analysis.\n\nAn IP address identifies a network interface in a given addressing context. A port identifies an application endpoint on a host. A protocol defines how communication is structured. Knowing these concepts helps a reviewer understand an architecture diagram without treating an inventory as permission to interact with the listed systems."
+        },
+        {
+          "title": "2. Network zones and trust boundaries",
+          "body": "Organizations separate networks according to purpose and sensitivity. Examples include user workstations, application services, databases, guest access, management systems, and externally accessible services.\n\nA **trust boundary** is a point where data or control crosses between areas with different assumptions. Each boundary should have a documented business purpose and appropriate controls. Segmentation limits unnecessary communication and can reduce the impact of a compromised or misconfigured system.\n\nA communication matrix should identify:\n- Source zone and destination zone.\n- Business purpose.\n- Required service or protocol category.\n- Owner and approval reference.\n- Whether the flow is temporary or permanent.\n- Monitoring and review expectations.\n\nRules that allow broad communication without a clear business need should be reviewed by the network owner. Do not change production rules as part of a learning exercise."
+        },
+        {
+          "title": "3. Asset inventory and ownership",
+          "body": "An asset inventory is useful only when it is accurate and maintained. Useful fields include asset identifier, owner, business purpose, environment, sensitivity, network zone, support status, and lifecycle state.\n\nUnowned assets, unsupported systems, undocumented connections, and unclear business purpose can make risk management difficult. A reviewer should validate inventory quality against approved records and raise discrepancies through the designated process. Do not assume that an unknown asset is safe to investigate."
+        },
+        {
+          "title": "4. Secure configuration themes",
+          "body": "Network security reviews commonly consider:\n- Default-deny principles where appropriate.\n- Least-privilege communication between zones.\n- Administrative access restricted to approved management paths.\n- Strong authentication for network administration.\n- Supported firmware and software with a patch process.\n- Secure management protocols and protected configuration backups.\n- Change approval, peer review, and rollback planning.\n- Periodic rule review and removal of obsolete exceptions.\n\nThe correct control depends on architecture and operational needs. A reviewer should record the standard or baseline used rather than declaring a configuration insecure based on personal preference."
+        },
+        {
+          "title": "5. Monitoring and evidence",
+          "body": "Network telemetry can include connection summaries, firewall decisions, DNS events, proxy records, and infrastructure health data. Logs are more useful when timestamps are synchronized, asset identities are consistent, and event ownership is clear.\n\nEvidence should be proportionate and privacy-aware. Capture the minimum records needed, redact user identifiers and sensitive values, and preserve the source and time range. A traffic record may show that communication occurred; it does not always prove intent or compromise. Correlate evidence with approved architecture, change records, and endpoint context before drawing conclusions."
+        },
+        {
+          "title": "6. Risk-based prioritization",
+          "body": "A network finding should consider:\n- **Asset criticality:** what business service depends on the asset?\n- **Exposure:** which zones or users can reach it under the approved design?\n- **Control weakness:** what requirement is not met?\n- **Likelihood:** how plausible is the issue in the documented environment?\n- **Impact:** what could happen if the weakness were misused or failed?\n- **Compensating controls:** what reduces the risk?\n- **Evidence confidence:** what is confirmed and what remains uncertain?\n\nAvoid severity labels without explanation. A clear rationale helps owners decide what to fix first."
+        },
+        {
+          "title": "7. Safe review process",
+          "body": "1. Confirm written authorization, network scope, approved evidence sources, and stop conditions.\n2. Review diagrams, inventories, segmentation policy, and change records.\n3. Identify critical assets and documented communication requirements.\n4. Compare approved configuration evidence with the organization's baseline.\n5. Use only supplied, non-disruptive test results from an isolated lab.\n6. Record the source, time, and limitations of each observation.\n7. Discuss discrepancies with the asset owner before concluding.\n8. Recommend a controlled change and define how it will be retested.\n\nIf the evidence suggests a live outage, unexpected access, or exposure of sensitive data, stop and notify the designated owner."
+        },
+        {
+          "title": "8. Finding format",
+          "body": "**Title:** concise description of the control gap.\n\n**Affected zone or asset:** use the approved inventory identifier; do not publish private addresses in public learning notes.\n\n**Requirement:** cite the relevant internal baseline or approved architecture.\n\n**Evidence:** include a redacted configuration excerpt or instructor-provided record.\n\n**Impact:** describe the business consequence in context.\n\n**Recommendation:** specify the least disruptive control improvement.\n\n**Retest:** define the expected configuration and evidence after an approved change."
+        },
+        {
+          "title": "9. Reading a network architecture",
+          "body": "A network diagram should communicate business zones, trust boundaries, major services, management paths, and the controls that regulate communication. It should also identify the diagram's owner, version, and date. A diagram that shows only device icons and addresses is often insufficient because it does not explain why a connection exists or who approved it.\n\nUse a communication matrix to describe expected flows. Typical fields include source zone, destination zone, service purpose, protocol family, business owner, data sensitivity, approval reference, and monitoring expectation. Review the matrix with service owners; do not infer that an undocumented flow is malicious or unnecessary without context."
+        },
+        {
+          "title": "10. Segmentation and control validation",
+          "body": "Segmentation reduces unnecessary communication between systems with different roles or sensitivity. Controls may exist at network boundaries, host firewalls, cloud security groups, service meshes, or identity-aware gateways. A review should consider whether the policy is understandable, owned, reviewed, and supported by evidence.\n\nA useful control statement is specific: “Only the approved application tier may communicate with the database service for the documented application purpose.” A vague statement such as “internal traffic is trusted” does not describe a defensible boundary. Review exceptions for business justification, accountable approval, expiry, and compensating monitoring."
+        },
+        {
+          "title": "11. Network evidence and uncertainty",
+          "body": "Inventory, configuration exports, flow summaries, change records, and monitoring alerts answer different questions. Inventory explains what should exist; configuration evidence explains intended policy; flow records show observed communication; change records explain approved modifications; alerts show what a detection system considered noteworthy. Correlate these sources carefully and record their time ranges and known gaps.\n\nDo not treat a missing log as proof that an event did not happen. Logging coverage, time synchronization, retention, and collection health affect confidence. Use a confidence statement such as high, moderate, or limited, and explain the reason."
+        },
+        {
+          "title": "12. Worked architecture exercise",
+          "body": "Review a fictional three-zone design containing a public presentation tier, an internal application tier, and a restricted data tier. The exercise package includes a communication matrix, asset owners, and sanitized flow summaries. Identify flows with a clear business purpose, flows that need owner confirmation, and flows that lack an approval reference. Recommend one segmentation improvement and one monitoring improvement. Do not attempt to connect to any real network."
+        },
+        {
+          "title": "13. Prioritization worksheet",
+          "body": "Score a network observation using asset criticality, exposure, data sensitivity, control strength, evidence confidence, and operational impact. Explain which factor most influenced the priority. If a compensating control exists, describe its coverage and limitations. Assign an owner, target date, and verification evidence rather than recommending an unbounded “network lockdown.”"
+        }
+      ],
+      "takeaways": [
+        "- **Segmentation:** dividing a network into zones with controlled communication.",
+        "- **Firewall policy:** rules governing permitted network traffic.",
+        "- **Asset inventory:** maintained record of systems and ownership.",
+        "- **Telemetry:** data describing system or network activity.",
+        "- **Change control:** approved process for modifying production systems.",
+        "- **Compensating control:** an alternative measure that reduces risk."
+      ],
+      "safeActivity": "Use a fictional network diagram and communication matrix provided by an instructor. Identify one flow with a documented business purpose, one flow requiring owner clarification, and one obsolete exception marked for review. Explain which evidence is needed before recommending a change. Do not connect to or probe any real network.",
+      "completionCriteria": "You can explain common network components, read a communication matrix, describe segmentation and monitoring, and produce a finding that is evidence-based and safe to act upon."
+    },
+    {
+      "id": "android-security-foundations",
+      "title": "Android Security Foundations",
+      "domain": "vapt",
+      "level": "intermediate",
+      "prerequisites": [
+        "- web-security-foundations"
+      ],
+      "estimatedMinutes": 75,
+      "objectives": [
+        "Explain Android application components and permission boundaries.",
+        "Describe secure local storage, network communication, and platform updates.",
+        "Review mobile application design and privacy controls using an authorized test build.",
+        "Document findings without collecting personal data or secrets."
+      ],
+      "summary": "Android applications run on devices that contain personal information, business data, sensors, and network connections. Mobile security depends on both the application and the platform configuration. A secure review considers how the app handles identity, permissions, local data, communication, updates, and third-party components.\n\nUse only an application build supplied for training or explicitly authorized for review, installed in an isolated test environment. Do not inspect another person's device, account, messages, or private data.",
+      "sections": [
+        {
+          "title": "1. Android application structure",
+          "body": "An Android app may include:\n- **Activities:** user-facing screens and interaction flows.\n- **Services:** work that can continue without a visible screen, subject to platform rules.\n- **Broadcast receivers:** components that respond to selected system or app events.\n- **Content providers:** structured interfaces for sharing data between components.\n- **Manifest:** declares app components, permissions, and other application metadata.\n\nThe Android platform uses application identity and sandboxing to isolate app data. Components should be exposed only when required, and any exported interface should have an intentional access policy. A component's presence in a manifest is not itself a vulnerability; the reviewer must understand its purpose and protection."
+        },
+        {
+          "title": "2. Permissions and privacy",
+          "body": "Permissions grant access to sensitive capabilities such as location, camera, microphone, contacts, or files. Apps should request only what is necessary for a clearly explained feature. Permission requests should occur at an appropriate point in the user experience, and the app should continue safely when optional access is denied.\n\nReview questions:\n- Is each permission linked to a documented feature?\n- Is the app requesting access only when needed?\n- Does the app explain why sensitive access is required?\n- Is sensitive data collected only for a defined purpose?\n- Are retention and deletion practices documented?\n- Do analytics and crash reports avoid unnecessary personal information?\n\nUse synthetic profiles and never collect real personal records for a training report."
+        },
+        {
+          "title": "3. Local data storage",
+          "body": "Mobile apps may store preferences, cached content, databases, downloaded files, and session-related data. Classify data before deciding where and how it should be stored.\n\nSensitive information should use platform-supported protected storage and appropriate cryptographic facilities. Avoid storing credentials, session secrets, or private records in public locations, debug logs, screenshots, or unprotected backups. Encryption is not a substitute for access control or key management: the app must protect the keys and limit access to the data.\n\nA reviewer should inspect documented storage design and instructor-provided sample configuration. Do not extract private data from a real device."
+        },
+        {
+          "title": "4. Network communication",
+          "body": "Mobile apps communicate with APIs and other services. Use modern secure transport, validate service identity through standard platform mechanisms, and avoid custom trust shortcuts. Authentication and authorization remain server responsibilities; a mobile interface cannot enforce access to server-side records by itself.\n\nReview:\n- Whether sensitive data is transmitted only when required.\n- Whether secure transport is consistently used.\n- Whether secrets are embedded in the app package.\n- Whether error messages expose internal details.\n- Whether the server verifies identity, permissions, and record ownership.\n- Whether certificate and trust configuration follows maintained platform guidance."
+        },
+        {
+          "title": "5. Build, dependencies, and updates",
+          "body": "A mobile app includes its own code and third-party libraries. Dependencies should be inventoried, kept supported, and reviewed for known security advisories. Build settings should distinguish development from release builds. Debug features, test endpoints, and verbose logging should not be included in a production release unless there is a documented and safe reason.\n\nRelease governance should include signing-key protection, version tracking, update delivery, and a process for responding to security issues. A reviewer should verify policy and release evidence rather than attempting to modify a production application."
+        },
+        {
+          "title": "6. Mobile review checklist",
+          "body": "| Area | Defensive question | Evidence |\n|---|---|---|\n| Components | Are exported components intentionally protected? | Manifest summary and design notes |\n| Permissions | Are permissions necessary and explained? | Permission-to-feature mapping |\n| Storage | Is sensitive data stored with platform protections? | Architecture notes and synthetic test evidence |\n| Network | Is communication protected and server-authorized? | API design and safe configuration summary |\n| Logging | Are secrets and personal data excluded? | Redacted logging policy |\n| Dependencies | Are libraries supported and reviewed? | Dependency inventory and update record |\n| Release | Are signing and update processes controlled? | Release governance documentation |"
+        },
+        {
+          "title": "7. Safe review workflow",
+          "body": "1. Obtain written authorization for the exact app build and test device or emulator.\n2. Confirm that the build contains no real customer or employee data.\n3. Review the manifest, architecture notes, permission list, and dependency inventory.\n4. Use instructor-approved test cases and synthetic accounts.\n5. Record only the minimum non-sensitive evidence.\n6. Compare observations with current Android developer security guidance.\n7. Report risks with clear limitations and remediation.\n8. Retest only after the owner approves the updated build.\n\nStop if real personal data, unrelated apps, or unexpected accounts appear. Do not bypass device protections or access information outside the approved training scope."
+        },
+        {
+          "title": "8. Mobile application trust boundaries",
+          "body": "A mobile application operates across several boundaries: application code, operating-system services, local storage, network services, third-party libraries, and the person using the device. A permission request should be connected to a feature and a clear user benefit. A component exposed to other applications should have a documented purpose and an appropriate access policy.\n\nReview the complete data lifecycle. Identify where information is collected, processed, cached, transmitted, logged, backed up, and deleted. Data that is not needed should not be collected. Data that must be retained should have a classification, owner, retention period, and protection requirement."
+        },
+        {
+          "title": "9. Secure storage and platform integration",
+          "body": "Use platform-supported security facilities appropriate to the sensitivity and lifecycle of the information. Avoid storing secrets in source code, ordinary preferences, debug output, or unprotected backups. Consider whether screenshots, clipboard operations, notifications, analytics, and crash reports could unintentionally reveal private information.\n\nPlatform integration deserves a separate review. Deep links, intents, exported components, content providers, and inter-process communication should accept only the data and callers required by the feature. Validate incoming data and avoid trusting a caller merely because it is another application on the same device."
+        },
+        {
+          "title": "10. Build and supply-chain assurance",
+          "body": "A mobile release should be traceable to a source revision, build process, signing identity, dependency set, and release approval. Teams should know which libraries are included, whether they are maintained, what permissions they request, and how security updates are delivered. A dependency inventory supports vulnerability response and reduces uncertainty during incident investigation."
+        },
+        {
+          "title": "11. Worked mobile review",
+          "body": "Use an instructor-provided test build and synthetic user profile. Trace a fictional profile field from entry to display, local storage, network transmission, logs, and deletion. At each step, record the purpose, protection, and evidence. Review a sample permission manifest and explain whether each permission is necessary for the stated feature. Do not install unknown applications or inspect another person's device."
+        },
+        {
+          "title": "12. Mobile finding quality",
+          "body": "A mobile finding should identify the application name and version, operating-system context, component or data flow, expected control, observed behavior, privacy or business impact, and a practical remediation. Include only sanitized evidence. If the finding depends on a device configuration or release variant, state that condition explicitly. Retest against the same version context or document why the context changed."
+        }
+      ],
+      "takeaways": [
+        "- **Manifest:** application metadata describing components and permissions.",
+        "- **Sandbox:** platform isolation that limits one app's access to another app's data.",
+        "- **Exported component:** a component that may be reachable by other apps, subject to its access policy.",
+        "- **Sensitive permission:** a permission granting access to protected device capabilities or data.",
+        "- **Signing key:** cryptographic material used to establish the authenticity of an app release."
+      ],
+      "safeActivity": "Review a fictional app manifest summary and permission-to-feature table supplied by an instructor. Mark permissions that have no documented feature, identify components that need an explicit access policy, and propose a data-storage classification. Submit a short privacy and security review.",
+      "completionCriteria": "You can explain the Android app structure, evaluate permission necessity, describe secure storage and transport, and report findings using authorized synthetic evidence."
+    },
+    {
+      "id": "infrastructure-security-foundations",
+      "title": "Infrastructure Security Foundations",
+      "domain": "vapt",
+      "level": "intermediate",
+      "prerequisites": [
+        "- network-security-foundations"
+      ],
+      "estimatedMinutes": 80,
+      "objectives": [
+        "Explain infrastructure asset ownership, configuration baselines, and lifecycle.",
+        "Describe vulnerability management from identification through verified remediation.",
+        "Review patch, identity, backup, and monitoring evidence.",
+        "Prioritize infrastructure risks using business context and confidence."
+      ],
+      "summary": "Infrastructure includes the systems and services that support applications: servers, operating systems, virtual machines, storage, network services, cloud resources, and management platforms. A weakness in infrastructure can affect many applications at once. Good vulnerability management is therefore a continuous process of understanding assets, evaluating evidence, assigning ownership, and verifying remediation.\n\nThis module focuses on defensive review and governance. Use supplied inventories, fictional configuration records, and isolated lab environments only. Do not assess public infrastructure or systems outside a written scope.",
+      "sections": [
+        {
+          "title": "1. Asset management and ownership",
+          "body": "A vulnerability cannot be managed reliably if the organization does not know which assets exist or who is responsible for them. An inventory should record:\n- Unique asset identifier and business owner.\n- Business purpose and supported service.\n- Environment and sensitivity classification.\n- Operating system or service version.\n- Network zone and exposure category.\n- Support lifecycle and patch responsibility.\n- Critical dependencies and maintenance window.\n\nInventory records should be reviewed for stale entries, missing owners, duplicate assets, and unsupported components. A reviewer should use approved records and ask the owner to resolve discrepancies rather than independently interacting with unknown systems."
+        },
+        {
+          "title": "2. Configuration baselines",
+          "body": "A secure baseline defines the expected configuration for a system type. It may cover supported software, access controls, encryption, logging, time synchronization, network exposure, backup, and endpoint protection.\n\nA baseline should be:\n- Approved by the relevant technical and business owners.\n- Versioned and tied to a system role.\n- Practical to verify using approved evidence.\n- Updated when architecture or risk changes.\n- Supported by a documented exception process.\n\nA deviation is not automatically a vulnerability. Assess whether the difference is justified, approved, time-limited, and protected by compensating controls."
+        },
+        {
+          "title": "3. Vulnerability management lifecycle",
+          "body": "A mature process typically includes:\n\n1. **Discover:** maintain asset visibility and receive vulnerability information from approved sources.\n2. **Normalize:** confirm product, version, configuration, and affected asset details.\n3. **Validate:** determine whether the advisory applies to the asset using vendor guidance and approved evidence.\n4. **Prioritize:** consider severity, exposure, exploitability information, asset criticality, business impact, and compensating controls.\n5. **Assign:** name an accountable owner and target date based on policy.\n6. **Remediate:** apply an approved patch, configuration change, mitigation, or replacement.\n7. **Verify:** confirm the change and check that the original risk is addressed.\n8. **Report:** retain evidence, exceptions, residual risk, and closure approval.\n\nA scanner result is an input, not a final conclusion. False positives, version backports, compensating controls, and asset context all matter. Never claim a vulnerability is confirmed solely because a tool produced an alert."
+        },
+        {
+          "title": "4. Patch and change governance",
+          "body": "Patching must balance security urgency with service stability. The owner should consider vendor guidance, dependencies, test results, maintenance windows, rollback plans, and change approvals. Emergency changes still require the organization's defined accountability and documentation.\n\nUseful evidence includes:\n- Approved change record.\n- Asset and software version before and after.\n- Test or validation outcome.\n- Deployment status.\n- Exception or rollback details.\n- Retest evidence and closure decision.\n\nDo not change production systems as part of a learning exercise."
+        },
+        {
+          "title": "5. Identity and administrative access",
+          "body": "Infrastructure access should follow least privilege. Separate ordinary work from privileged administration, use strong authentication, restrict administrative paths, and review access periodically. Service identities should have only the permissions required for their purpose and should be owned, monitored, and rotated through an approved process.\n\nReview evidence such as role definitions, access review records, privileged account inventory, and joiner/mover/leaver procedures. Do not collect passwords, keys, or tokens."
+        },
+        {
+          "title": "6. Backups, recovery, and monitoring",
+          "body": "Backups support availability and recovery, but only if they are protected and tested. Consider access restrictions, encryption, separation from routine administrative accounts, retention, restoration testing, and documented recovery objectives.\n\nMonitoring should capture security-relevant events from important systems. Logs need reliable timestamps, controlled access, appropriate retention, and a defined response owner. Avoid logging secrets or unnecessary personal information."
+        },
+        {
+          "title": "7. Risk-based prioritization",
+          "body": "Prioritization should not rely on a single severity score. Consider:\n- Vendor severity and the quality of the advisory.\n- Whether the affected version or configuration is present.\n- Network exposure and reachable business functions.\n- Asset criticality and data sensitivity.\n- Available mitigations and compensating controls.\n- Evidence confidence and operational constraints.\n- Time required for a safe, approved fix.\n\nExplain why the selected priority is appropriate. If the evidence is incomplete, record what is unknown and who must confirm it."
+        },
+        {
+          "title": "8. Safe review checklist",
+          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Inventory | Is the asset known and owned? | Approved inventory record |\n| Baseline | Is the expected configuration defined? | Versioned baseline |\n| Vulnerability | Does the advisory apply to this asset? | Vendor notice and version evidence |\n| Patch | Is remediation approved and tracked? | Change record and deployment status |\n| Identity | Is privileged access limited and reviewed? | Access policy and review record |\n| Backup | Can recovery be demonstrated? | Protected backup and restore-test summary |\n| Monitoring | Are relevant events collected and owned? | Event catalogue and monitoring coverage |\n| Exceptions | Is residual risk accepted and time-limited? | Exception approval and expiry |"
+        },
+        {
+          "title": "9. Safe learning activity",
+          "body": "Use a fictional asset inventory containing a mix of supported and unsupported systems, plus three sample vendor advisories. Match each advisory to the relevant inventory entry using only the supplied version information. Prepare a prioritization table explaining confidence, business impact, owner, and recommended next step. Do not scan real systems or download unapproved software."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Asset identifier and owner:\n- Business service and criticality:\n- Baseline or advisory reference:\n- Evidence and confidence:\n- Exposure and relevant context:\n- Potential impact:\n- Recommended mitigation or change:\n- Change owner and target date:\n- Retest evidence:\n- Residual risk or exception:"
+        },
+        {
+          "title": "10. Vulnerability management data model",
+          "body": "A vulnerability record is useful only when it is connected to an asset and an accountable owner. A mature record normally contains the affected product and version, asset identifier, environment, business service, exposure, vendor reference, detection source, validation state, severity rationale, remediation owner, target date, exception status, and retest evidence.\n\nKeep separate fields for technical severity and business priority. A technically severe issue on an isolated test asset may have a different urgency from a moderately rated issue affecting a critical exposed service. Explain the factors used rather than silently changing a score."
+        },
+        {
+          "title": "11. Remediation lifecycle and exceptions",
+          "body": "The lifecycle normally includes intake, validation, deduplication, risk assessment, assignment, remediation planning, change approval, implementation, verification, and closure. Each transition should have an owner and an evidence requirement. If remediation cannot be completed by the target date, record the reason, residual risk, compensating controls, accountable risk owner, and review or expiry date.\n\nAn exception is not a permanent removal from governance. It should be time-bounded and revisited when the asset, exposure, threat context, or control environment changes. Risk acceptance belongs to an authorized business owner, not to the person who discovered the issue."
+        },
+        {
+          "title": "12. Asset criticality and exposure",
+          "body": "Prioritization should consider the role of the asset, data classification, external exposure, dependency relationships, service availability requirements, and recovery capability. Asset inventories should identify authoritative owners and lifecycle state. Unknown ownership is itself a governance gap because no one can reliably approve or verify a change."
+        },
+        {
+          "title": "13. Worked remediation exercise",
+          "body": "Use a fictional asset register containing a public web service, an internal file service, and a non-production workstation. The exercise includes sanitized vendor advisory summaries and patch status records. Create a prioritized remediation queue, explain the order, identify one duplicate record, and draft an exception request for a fictional maintenance constraint. Include the exact evidence needed to close each item after an approved change."
+        },
+        {
+          "title": "14. Infrastructure review report",
+          "body": "A concise report should summarize the environment reviewed, inventory coverage, baseline used, vulnerability data source, validation limits, prioritized findings, accepted exceptions, and unresolved ownership questions. Provide a remediation tracker with unique IDs and dates. Do not claim that a system is secure because one scan or one configuration snapshot was clean."
+        }
+      ],
+      "takeaways": [
+        "Asset ownership is essential to vulnerability management.",
+        "Scanner findings require validation and business context.",
+        "Patching must follow change governance.",
+        "Privileged access, backups, and monitoring are core infrastructure controls.",
+        "Closure requires evidence that remediation worked."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can describe the vulnerability management lifecycle, interpret approved asset and advisory records, prioritize risks with a clear rationale, and define evidence-based remediation and retesting."
+    },
+    {
+      "id": "windows-security",
+      "title": "Windows Security",
+      "domain": "enterprise",
+      "level": "foundation",
+      "prerequisites": [
+        "network-security-foundations"
+      ],
+      "estimatedMinutes": 80,
+      "objectives": [
+        "Explain Windows identity, privilege, and host protection concepts.",
+        "Review security baselines and audit policy evidence.",
+        "Interpret fictional Windows security events.",
+        "Recommend safe hardening and verification steps."
+      ],
+      "summary": "Windows endpoints and servers support business applications, identity services, and user workflows. Enterprise security work requires understanding how identities receive access, how host controls reduce risk, and how events are collected for investigation. This lesson uses a defensive configuration-review approach. Work only with instructor-provided virtual machines, sample event records, or a separately authorized training tenant.",
+      "sections": [
+        {
+          "title": "1. Identity and privilege",
+          "body": "Windows uses local and domain identities, groups, security principals, and access-control entries. A user account should represent one person or service identity, while groups simplify permission management. Group membership can grant access to files, applications, and administrative functions.\n\nApply least privilege:\n- Use standard accounts for routine work.\n- Separate privileged administration from ordinary activity.\n- Assign administrative roles only when required.\n- Review membership regularly and remove access through an approved process.\n- Protect service identities and avoid interactive use where possible.\n- Use controlled elevation and record privileged changes.\n\nA group name alone does not prove its effective access. Review the documented membership, resource permissions, inheritance, and business purpose together."
+        },
+        {
+          "title": "2. Host security baseline",
+          "body": "A baseline describes the expected state for a device role. Typical areas include supported operating-system versions, patch status, endpoint protection, firewall policy, disk protection, secure boot configuration, remote administration policy, audit settings, and local administrator governance.\n\nA review should compare approved configuration evidence with the organization's baseline. Record the baseline version and any approved exception. Do not change a production device during a learning exercise."
+        },
+        {
+          "title": "3. Security auditing and event context",
+          "body": "Windows security events can describe sign-in activity, account changes, privilege use, policy changes, and other important actions. Event interpretation requires context:\n- Which host produced the event?\n- Is the timestamp synchronized?\n- Which identity and logon context are involved?\n- Does the event match an approved change or user workflow?\n- Are related endpoint, identity, and network records available?\n- What is known, and what remains uncertain?\n\nAn event is an observation, not a complete incident conclusion. Correlate records and preserve only the minimum evidence needed. Never copy passwords, tokens, or private user data into notes."
+        },
+        {
+          "title": "4. Remote access and services",
+          "body": "Remote administration should be limited to approved management paths, protected by strong authentication, monitored, and assigned to named owners. Services that are not required should be disabled through change control after impact assessment. Keep management interfaces away from untrusted networks and maintain supported software."
+        },
+        {
+          "title": "5. Review checklist",
+          "body": "| Area | Question | Evidence |\n|---|---|---|\n| Identity | Are privileged accounts individually assigned? | Approved account inventory |\n| Groups | Is membership justified and reviewed? | Group review record |\n| Baseline | Is the host aligned to its role? | Baseline comparison |\n| Patching | Is the platform supported and current? | Patch compliance report |\n| Protection | Are endpoint and host controls healthy? | Management console summary |\n| Auditing | Are relevant events collected? | Audit policy and sample events |\n| Remote access | Is administration restricted? | Access policy and owner approval |\n| Exceptions | Are deviations approved and expiring? | Exception register |"
+        },
+        {
+          "title": "6. Safe review workflow",
+          "body": "1. Confirm the exact training host or evidence package and written authorization.\n2. Review the host role, owner, sensitivity, and approved baseline.\n3. Examine supplied configuration summaries and synthetic event records.\n4. Separate confirmed facts from hypotheses.\n5. Prioritize findings by exposure, asset importance, and evidence confidence.\n6. Recommend a controlled change with owner and rollback plan.\n7. Define a retest that demonstrates the expected state.\n\nStop if real personal data or an unapproved system appears. Report the issue to the instructor or system owner."
+        },
+        {
+          "title": "Finding template",
+          "body": "- Host role and synthetic asset ID:\n- Baseline and version:\n- Control requirement:\n- Observation and evidence:\n- Business impact and likelihood:\n- Recommendation and owner:\n- Retest evidence:\n- Limitations or accepted exception:"
+        },
+        {
+          "title": "7. Windows security architecture in context",
+          "body": "Windows security is a combination of identity, access tokens, local and domain policy, host protection, application control, and centralized management. A successful sign-in creates a security context, but that context does not automatically grant access to every resource. The effective permission depends on group membership, resource access-control entries, inheritance, policy, and the operation being requested.\n\nWhen reviewing a Windows environment, distinguish local accounts from centrally managed identities, interactive users from service identities, and ordinary privileges from administrative privileges. Service accounts should have a documented owner, purpose, permitted systems, credential lifecycle, and monitoring expectation. Shared accounts weaken accountability because actions cannot be confidently attributed to one person."
+        },
+        {
+          "title": "8. Policy, configuration, and change control",
+          "body": "A security baseline should be tailored to the device's role. A workstation, application server, domain controller, and isolated lab host have different operational needs. Compare the current evidence with the approved baseline version and record exceptions. Do not apply a generic hardening checklist without understanding service dependencies and change approval.\n\nA useful review record includes the setting, expected value, observed value, evidence source, business reason, exception owner, and proposed correction. Configuration changes should have a maintenance window, rollback plan, validation step, and service owner approval."
+        },
+        {
+          "title": "9. Event interpretation and investigation context",
+          "body": "Event records become meaningful when correlated with identity, device, network, and change information. Consider time synchronization, host identity, account type, sign-in context, expected user activity, and known maintenance. A single event should not be treated as proof of compromise without corroboration.\n\nPreserve the original record reference and document any transformation applied to a working copy. Redact personal information and secrets from reports. If a training package includes a simulated event, keep it clearly labeled so it cannot be confused with production telemetry."
+        },
+        {
+          "title": "10. Worked baseline review",
+          "body": "Review a fictional server baseline with sections for supported version, patch compliance, endpoint protection, host firewall, disk protection, audit policy, remote administration, and local administrator membership. The evidence package includes one approved exception and two configuration differences. Identify which difference requires immediate owner clarification, which is an accepted exception, and which can be planned for the next change window. Explain the evidence and uncertainty for each decision."
+        },
+        {
+          "title": "11. Windows review deliverable",
+          "body": "Produce a concise host security review containing host role, owner, baseline version, identity findings, configuration observations, event-collection coverage, approved exceptions, and prioritized recommendations. Each recommendation should include a responsible owner and a verification method. State explicitly which controls were not assessed."
+        },
+        {
+          "title": "7. Windows security architecture in context",
+          "body": "Windows security combines identity, access tokens, local and domain policy, host protection, application control, and centralized management. A successful sign-in establishes a security context; it does not grant access to every resource. Effective permission depends on group membership, resource access-control entries, inheritance, policy, and the requested operation.\n\nDistinguish local accounts from centrally managed identities, interactive users from service identities, and ordinary privileges from administrative privileges. Service accounts need a documented owner, purpose, permitted systems, credential lifecycle, and monitoring expectation. Shared accounts weaken accountability because actions cannot be confidently attributed to one person."
+        },
+        {
+          "title": "8. Policy, configuration, and change control",
+          "body": "A security baseline should match the device role. A workstation, application server, identity server, and isolated lab host have different operational needs. Compare evidence with the approved baseline version and record exceptions. Do not apply a generic hardening checklist without understanding dependencies and change approval.\n\nA useful review record includes the setting, expected value, observed value, evidence source, business reason, exception owner, and proposed correction. Configuration changes require an owner, maintenance window, rollback plan, validation step, and service approval."
+        },
+        {
+          "title": "9. Event interpretation and investigation context",
+          "body": "Correlate event records with identity, device, network, and change information. Consider time synchronization, host identity, account type, sign-in context, expected activity, and maintenance. A single event is not proof of compromise without corroboration. Preserve original record references and redact secrets or unnecessary personal information from reports."
+        },
+        {
+          "title": "10. Worked baseline review",
+          "body": "Review a fictional server baseline covering supported version, patch compliance, endpoint protection, host firewall, disk protection, audit policy, remote administration, and local administrator membership. The evidence package includes one approved exception and two configuration differences. Identify which difference needs owner clarification, which is accepted, and which can be planned for the next change window. Explain evidence and uncertainty."
+        },
+        {
+          "title": "11. Windows review deliverable",
+          "body": "Produce a host security review containing host role, owner, baseline version, identity findings, configuration observations, event-collection coverage, exceptions, and prioritized recommendations. Each recommendation needs an owner and verification method. State which controls were not assessed."
+        }
+      ],
+      "takeaways": [
+        "**Security principal:** an identity to which permissions can be assigned. **Access-control entry:** a rule describing an allowed or denied permission. **Audit policy:** configuration defining which events are recorded. **Least privilege:** granting only the access needed for a defined task."
+      ],
+      "safeActivity": "Review a fictional Windows server baseline and a small set of sanitized event summaries. Identify one justified configuration, one deviation requiring owner confirmation, and one monitoring improvement. Write a short finding without attempting changes.",
+      "completionCriteria": "You can explain Windows identity and privilege concepts, review host configuration evidence, interpret event context, and propose a safe, verifiable hardening improvement."
+    },
+    {
+      "id": "linux-security",
+      "title": "Linux Security",
+      "domain": "enterprise",
+      "level": "foundation",
+      "prerequisites": [
+        "network-security-foundations"
+      ],
+      "estimatedMinutes": 80,
+      "objectives": [
+        "Explain Linux users, groups, ownership, and permission concepts.",
+        "Review service, package, and configuration governance.",
+        "Describe protected logging and administrative access.",
+        "Produce a baseline-based hardening recommendation."
+      ],
+      "summary": "Linux systems commonly host applications, databases, network services, and cloud workloads. Secure administration depends on clear ownership, controlled privilege, supported software, reliable logging, and configuration that matches the system's role. This lesson focuses on defensive review using a supplied virtual machine or fictional evidence package.",
+      "sections": [
+        {
+          "title": "1. Users, groups, and permissions",
+          "body": "Linux identities include user accounts and groups. File permissions describe read, write, and execute access for an owner, a group, and other users. Additional access-control mechanisms may provide more granular policy.\n\nA reviewer should understand:\n- Which account owns a file or service?\n- Which group receives access and why?\n- Are shared or service accounts accountable to an owner?\n- Is administrative elevation controlled and logged?\n- Are permissions aligned with the asset's business purpose?\n\nAvoid changing permissions based on guesswork. A change can break a service or expose data. Confirm ownership and application requirements first."
+        },
+        {
+          "title": "2. Administrative access",
+          "body": "Routine work should use a standard identity. Privileged actions should follow the organization's approved elevation process, with individual accountability and appropriate logging. Remote administration should use approved management channels, strong authentication, and restricted access paths.\n\nDo not share administrator credentials or embed secrets in scripts, shell history, repositories, or tickets. Service identities should have only the permissions needed for their defined function."
+        },
+        {
+          "title": "3. Services and packages",
+          "body": "Every installed package and running service should have a business or operational purpose. Unsupported packages and unowned services create maintenance and security risk. Asset owners should maintain an inventory, patch plan, and exception process.\n\nReview package inventory, support lifecycle, service ownership, startup policy, and change records. Do not stop or modify a production service during a training review."
+        },
+        {
+          "title": "4. Configuration and logging",
+          "body": "A Linux baseline may define supported releases, update policy, access rules, time synchronization, host firewall, secure remote administration, mandatory access controls where applicable, audit configuration, and log retention.\n\nLogs should be protected from unauthorized modification and access. Reliable timestamps and host identity help correlate events. Do not place secrets or unnecessary personal data in logs. An unfamiliar event should be investigated with context rather than treated as proof of compromise."
+        },
+        {
+          "title": "5. Defensive review matrix",
+          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Accounts | Are accounts owned and necessary? | Approved account inventory |\n| Groups | Is group membership justified? | Access review |\n| Permissions | Does access match the data classification? | Baseline and file ownership summary |\n| Privilege | Is elevation controlled and accountable? | Privileged access policy |\n| Services | Are services supported and owned? | Service inventory |\n| Packages | Are updates managed? | Package compliance report |\n| Logging | Are records protected and retained? | Logging standard |\n| Recovery | Are backups and restoration tests documented? | Recovery evidence |"
+        },
+        {
+          "title": "6. Safe workflow",
+          "body": "1. Confirm written authorization for the lab host or evidence package.\n2. Identify host role, owner, and baseline.\n3. Review supplied account, package, service, and logging summaries.\n4. Compare evidence with the approved standard.\n5. Ask the owner to validate uncertain business dependencies.\n6. Recommend a minimal, reversible change through change control.\n7. Define evidence for retesting and closure."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Asset and owner:\n- Host role and baseline:\n- Area reviewed:\n- Expected control:\n- Sanitized observation:\n- Risk and confidence:\n- Recommended change:\n- Change approval and rollback:\n- Retest criteria:"
+        },
+        {
+          "title": "7. Linux security model and configuration reasoning",
+          "body": "Linux access decisions combine user and group identity, file ownership, permission bits, access-control lists, process identity, capabilities, service configuration, and mandatory access-control frameworks where enabled. A permission review should consider the process that accesses a resource, not only the person who owns the file. A service may run under a dedicated identity with a restricted set of resources and capabilities.\n\nUse role-based expectations. A database service, web service, build runner, and administrator workstation should not share the same access profile. Document why each service runs, which identity it uses, what files it needs, and who owns the configuration. Unnecessary services and packages increase maintenance burden and should be reviewed through approved change control."
+        },
+        {
+          "title": "8. Secure update and package governance",
+          "body": "Package management provides a controlled way to track installed software and vendor updates. Teams should define supported repositories, signature verification expectations, update windows, emergency patch procedures, and rollback considerations. A package inventory should identify version, source, business owner, and support status.\n\nA version difference is not automatically a vulnerability finding. Confirm the affected component, vendor advisory, backport policy, exposure, and installed package context. Some distributions backport security fixes without changing the upstream version in the way a reviewer expects. Record the evidence source and ask the platform owner to confirm ambiguous cases."
+        },
+        {
+          "title": "9. Logging, time, and service accountability",
+          "body": "System logs, authentication records, service logs, and audit events should support investigation without collecting unnecessary private content. Review retention, access restrictions, time synchronization, forwarding health, and alert ownership. A log source that is configured but not reliably collected does not provide effective monitoring coverage."
+        },
+        {
+          "title": "10. Worked Linux configuration review",
+          "body": "Use a fictional server inventory and sanitized configuration summaries. Review the service identity, ownership of application directories, update status, logging coverage, remote administration policy, and backup status. Identify one least-privilege improvement and one evidence gap. Do not execute commands on a public host or change a real system as part of this activity."
+        },
+        {
+          "title": "11. Linux review deliverable",
+          "body": "Document the host role, distribution and support state, approved baseline, identity model, service inventory, package governance, logging coverage, exceptions, and remediation plan. For each finding, separate observed configuration from assumptions about impact. Include an owner-approved retest criterion."
+        },
+        {
+          "title": "7. Linux security model and configuration reasoning",
+          "body": "Linux access decisions combine user and group identity, file ownership, permission bits, access-control lists, process identity, capabilities, service configuration, and mandatory access-control frameworks where enabled. A permission review should consider the process accessing a resource, not only the person who owns the file. A service should use a dedicated identity with access limited to its purpose.\n\nUse role-based expectations. A database service, web service, build runner, and administrator workstation should not share the same access profile. Document why each service runs, which identity it uses, what files it needs, and who owns the configuration. Unnecessary services and packages increase maintenance burden and should be reviewed through approved change control."
+        },
+        {
+          "title": "8. Secure update and package governance",
+          "body": "Package management supports controlled inventory and vendor updates. Define supported repositories, package authenticity expectations, update windows, emergency patch procedures, and rollback considerations. A package inventory should identify version, source, business owner, and support status.\n\nA version difference is not automatically a vulnerability. Confirm the affected component, vendor advisory, distribution backport policy, exposure, and installed package context. Record the evidence source and ask the platform owner to confirm ambiguous cases."
+        },
+        {
+          "title": "9. Logging, time, and service accountability",
+          "body": "System, authentication, service, and audit logs should support investigation without collecting unnecessary private content. Review retention, access restrictions, time synchronization, forwarding health, and alert ownership. A configured source that is not reliably collected does not provide effective monitoring."
+        },
+        {
+          "title": "10. Worked Linux configuration review",
+          "body": "Use a fictional server inventory and sanitized configuration summaries. Review service identity, application-directory ownership, update status, logging coverage, remote administration policy, and backup status. Identify one least-privilege improvement and one evidence gap. Do not execute commands on a public host or change a real system."
+        },
+        {
+          "title": "11. Linux review deliverable",
+          "body": "Document host role, distribution support state, approved baseline, identity model, service inventory, package governance, logging coverage, exceptions, and remediation plan. Separate observed configuration from assumptions and include an owner-approved retest criterion."
+        }
+      ],
+      "takeaways": [
+        "**Ownership:** the account associated with a file or resource. **Group:** a collection of identities used for access management. **Service:** a background process providing a system function. **Configuration baseline:** an approved expected state. **Privilege elevation:** temporary use of additional permissions under policy."
+      ],
+      "safeActivity": "Use a fictional Linux host inventory with sample users, groups, service descriptions, and patch status. Identify two access-review questions and one lifecycle concern. Explain what additional evidence an administrator should provide before any change is approved.",
+      "completionCriteria": "You can explain Linux access concepts, review service and package governance, assess logging controls, and write a safe hardening recommendation."
+    },
+    {
+      "id": "identity-and-directory-services",
+      "title": "Identity and Directory Services",
+      "domain": "enterprise",
+      "level": "intermediate",
+      "prerequisites": [
+        "windows-security",
+        "linux-security"
+      ],
+      "estimatedMinutes": 90,
+      "objectives": [
+        "Explain centralized identity, authentication, federation, and directory concepts.",
+        "Review lifecycle, group, and privileged-access governance.",
+        "Describe conditional access and service identity risks.",
+        "Recommend measurable identity-control improvements."
+      ],
+      "summary": "Identity services connect people, applications, and devices to organizational resources. Centralized directories and identity providers make access easier to manage, but errors in account lifecycle, group membership, federation, or privileged roles can affect many systems. This module teaches identity architecture review and governance.",
+      "sections": [
+        {
+          "title": "1. Core concepts",
+          "body": "A directory stores identity and organizational information. An identity provider (IdP) authenticates users and may issue assertions or tokens to applications. Federation allows a trusted identity system to provide authentication to another service. Single sign-on can improve usability, but it does not remove the need for each application to enforce authorization.\n\nDistinguish:\n- **Authentication:** verifying identity.\n- **Authorization:** deciding what an identity may do.\n- **Federation:** a trust relationship between identity systems.\n- **Provisioning:** creating, changing, and disabling accounts and access.\n- **Privileged identity:** an identity with elevated administrative capability.\n- **Service identity:** a non-human identity used by an application or workload."
+        },
+        {
+          "title": "2. Identity lifecycle",
+          "body": "Access should change when a person joins, changes role, or leaves. This process is often called joiner, mover, and leaver governance. A reliable process has an owner, approved request, defined role mapping, timely removal, and evidence.\n\nReview:\n- Are accounts linked to an accountable person or service owner?\n- Are role changes reflected in access?\n- Are inactive or orphaned identities identified?\n- Is access removed when no longer required?\n- Are external and temporary identities time-limited?\n- Are emergency access paths monitored and reviewed?"
+        },
+        {
+          "title": "3. Groups and role design",
+          "body": "Groups and roles simplify permissions, but nested membership and inherited access can make effective permissions difficult to understand. Prefer role definitions tied to job responsibilities and business functions. Separate incompatible duties where needed, and review high-impact access more frequently.\n\nUse a role-to-resource matrix to document who may view, change, approve, and administer each resource. Confirm the matrix with system owners rather than assuming group names describe actual permissions."
+        },
+        {
+          "title": "4. Privileged access",
+          "body": "Privileged access should be rare, attributable, time-bounded where possible, and monitored. Use separate administrative identities, strong authentication, approval for sensitive changes, and periodic access recertification. Service accounts should have an owner, limited permissions, secure secret handling, and a rotation or workload-identity strategy.\n\nNever collect real passwords, private keys, recovery codes, or access tokens during a review."
+        },
+        {
+          "title": "5. Federation and application integration",
+          "body": "Federated login depends on trust configuration, correct audience and issuer validation, safe redirect handling, token lifetime, signing-key management, and consistent application authorization. A successful login assertion does not automatically grant access to every object or function.\n\nReview architecture documents and approved configuration summaries. Confirm how applications validate identity claims and how they map those claims to local permissions."
+        },
+        {
+          "title": "6. Review checklist",
+          "body": "| Control | Review question | Evidence |\n|---|---|---|\n| Lifecycle | Are joiner/mover/leaver actions timely? | Workflow and sample audit record |\n| Ownership | Does every identity have an owner? | Identity inventory |\n| Roles | Are roles tied to business duties? | Role matrix |\n| Privilege | Is elevated access approved and reviewed? | Privileged access review |\n| Federation | Are trust relationships documented? | IdP and application design |\n| Service identities | Are secrets and permissions controlled? | Service inventory |\n| Monitoring | Are high-impact identity changes visible? | Event catalogue |\n| Recovery | Are emergency access procedures governed? | Approved recovery plan |"
+        },
+        {
+          "title": "7. Safe learning activity",
+          "body": "A fictional organization has five roles and a role-to-resource matrix. Review the matrix for excessive permissions, conflicting duties, and access that remains after a role change. Recommend a review workflow and specify the evidence that would prove the change was completed."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Identity system and scope:\n- Business owner:\n- Role or workflow:\n- Expected policy:\n- Evidence and gap:\n- Potential impact:\n- Recommendation:\n- Accountable owner and due date:\n- Verification evidence:"
+        },
+        {
+          "title": "8. Identity lifecycle and access governance",
+          "body": "Identity governance begins when a person or service is onboarded and continues through role changes, leave, and offboarding. A joiner-mover-leaver process should define who requests access, who approves it, how it is provisioned, how changes are reviewed, and how access is removed. Delayed deprovisioning can leave access active after a business need has ended.\n\nAccess reviews should be based on a clear inventory and accountable manager. Reviewers need enough context to make a decision: identity owner, department or service, assigned roles, last use where appropriate, resource sensitivity, and business justification. Avoid approving access solely because it existed previously."
+        },
+        {
+          "title": "9. Authentication, federation, and session trust",
+          "body": "Authentication methods may include passwords, multi-factor authentication, certificates, or federated identity. Each method has lifecycle and recovery risks. Federation allows one identity provider to establish identity for connected services, but relying applications still need to validate issuer, audience, signature, expiry, and the intended account mapping.\n\nSession management should define issuance, renewal, expiry, revocation, device context, and response to suspected compromise. Strong authentication does not eliminate the need for application authorization. A valid identity assertion should not grant more access than the relying service's policy allows."
+        },
+        {
+          "title": "10. Privileged identity governance",
+          "body": "Privileged access should be separate from ordinary daily activity where practical. Define eligible administrators, approval requirements, time limits, emergency access, credential custody, monitoring, and periodic review. Emergency accounts require especially clear ownership, alerting, and post-use review.\n\nService identities should have a documented purpose, owner, dependencies, permitted resources, and credential rotation or certificate renewal process. Avoid embedding credentials in scripts or shared documents. Reports should reference the secret-management control without reproducing the secret itself."
+        },
+        {
+          "title": "11. Worked access review",
+          "body": "Use a fictional organization with learner, instructor, finance, and platform-administrator roles. The supplied matrix contains several role assignments and synthetic access-review comments. Identify excessive combinations, stale access, missing owners, and a service identity without a documented purpose. Recommend a review sequence that protects business continuity while removing unjustified permissions through approval."
+        },
+        {
+          "title": "12. Identity review deliverable",
+          "body": "Create an identity control report covering lifecycle, authentication, federation, role design, privileged access, service identities, access review cadence, and audit evidence. Include a RACI-style responsibility table so requesters, approvers, operators, and reviewers are distinguishable. Define what evidence demonstrates successful offboarding and revocation."
+        },
+        {
+          "title": "8. Identity lifecycle and access governance",
+          "body": "Identity governance begins when a person or service is onboarded and continues through role changes, leave, and offboarding. A joiner-mover-leaver process defines who requests access, who approves it, how it is provisioned, how changes are reviewed, and how access is removed. Delayed deprovisioning can leave access active after a business need ends.\n\nAccess reviews need a clear inventory and accountable manager. Reviewers need identity owner, department or service, assigned roles, resource sensitivity, and business justification. Avoid approving access solely because it existed previously."
+        },
+        {
+          "title": "9. Authentication, federation, and session trust",
+          "body": "Authentication may use passwords, multi-factor authentication, certificates, or federated identity. Federation allows an identity provider to establish identity for connected services, but relying applications still need to validate issuer, audience, signature, expiry, and account mapping.\n\nSession management should define issuance, renewal, expiry, revocation, device context, and response to suspected compromise. Strong authentication does not eliminate application authorization. A valid identity assertion must not grant more access than the relying service's policy allows."
+        },
+        {
+          "title": "10. Privileged identity governance",
+          "body": "Privileged access should be separate from ordinary daily activity where practical. Define eligible administrators, approval requirements, time limits, emergency access, credential custody, monitoring, and periodic review. Emergency accounts need clear ownership, alerting, and post-use review.\n\nService identities need a documented purpose, owner, dependencies, permitted resources, and credential rotation or certificate renewal process. Avoid embedding credentials in scripts or shared documents."
+        },
+        {
+          "title": "11. Worked access review",
+          "body": "Use a fictional organization with learner, instructor, finance, and platform-administrator roles. Identify excessive combinations, stale access, missing owners, and a service identity without a documented purpose. Recommend a review sequence that protects continuity while removing unjustified permissions through approval."
+        },
+        {
+          "title": "12. Identity review deliverable",
+          "body": "Create a report covering lifecycle, authentication, federation, role design, privileged access, service identities, review cadence, and audit evidence. Include responsibilities for requesters, approvers, operators, and reviewers. Define evidence for successful offboarding and revocation."
+        }
+      ],
+      "takeaways": [
+        "**IdP:** identity provider. **Federation:** a defined trust relationship between identity systems. **Provisioning:** account and permission lifecycle management. **Access recertification:** periodic confirmation that access is still needed. **JML:** joiner, mover, leaver lifecycle."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can explain centralized identity and federation, review account lifecycle and privilege governance, and recommend identity controls with measurable evidence."
+    },
+    {
+      "id": "internal-network-security",
+      "title": "Internal Network Security",
+      "domain": "enterprise",
+      "level": "intermediate",
+      "prerequisites": [
+        "network-security-foundations",
+        "windows-security",
+        "linux-security"
+      ],
+      "estimatedMinutes": 85,
+      "objectives": [
+        "Model enterprise network zones and trust boundaries.",
+        "Review approved communication matrices and segmentation evidence.",
+        "Explain secure management-plane and monitoring requirements.",
+        "Prioritize network control improvements without disruptive testing."
+      ],
+      "summary": "Enterprise networks connect endpoints, identity systems, application tiers, databases, management services, and cloud environments. A secure design limits communication to documented business needs and provides visibility into important activity. This module is a design and evidence review—not a guide to exploring networks.",
+      "sections": [
+        {
+          "title": "1. Enterprise zones",
+          "body": "Common zones include user endpoints, application services, databases, guest access, management systems, development environments, and externally reachable services. Each zone has a purpose, data sensitivity, owner, and permitted communication profile.\n\nA trust boundary exists when traffic crosses between zones with different security assumptions. Controls at that boundary may include firewalls, gateways, identity checks, service authentication, and monitoring."
+        },
+        {
+          "title": "2. Communication matrix",
+          "body": "A communication matrix records source, destination, purpose, service category, owner, approval, and review date. It helps identify undocumented flows, broad exceptions, and rules that remain after a project ends.\n\nA reviewer should ask:\n- Is the flow required for a current business service?\n- Is the source and destination defined precisely enough?\n- Is the owner known?\n- Is the exception time-limited?\n- Is the rule monitored and periodically reviewed?\n- Is there a documented rollback plan for a change?\n\nDo not derive permission to probe an asset from its presence in a diagram or inventory."
+        },
+        {
+          "title": "3. Segmentation and management plane",
+          "body": "Segmentation reduces unnecessary access between systems. It should be designed around business function and data sensitivity, not only network location. Administrative interfaces should use dedicated, restricted management paths and strong identity controls.\n\nReview architecture, firewall policy summaries, approved change records, and monitoring coverage. Changes must be approved, tested in a controlled environment, and planned with rollback."
+        },
+        {
+          "title": "4. Monitoring and resilience",
+          "body": "Network security telemetry may include firewall decisions, DNS activity, proxy events, flow summaries, and infrastructure health. Correlation requires reliable timestamps, asset identity, and retention. Monitoring should have a defined owner and response path.\n\nResilience includes redundant services, documented dependencies, backup and recovery planning, and tested change procedures. A security control that causes an outage can create business risk; recommendations should include operational impact."
+        },
+        {
+          "title": "5. Review matrix",
+          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Zones | Are zones tied to sensitivity and purpose? | Approved architecture |\n| Flows | Does each flow have a business owner? | Communication matrix |\n| Rules | Are exceptions narrow and time-limited? | Rule review record |\n| Management | Is administration isolated and protected? | Management access standard |\n| Monitoring | Are boundary events collected? | Coverage report |\n| Change | Are changes approved and reversible? | Change record |\n| Resilience | Are dependencies and recovery tested? | Recovery exercise summary |"
+        },
+        {
+          "title": "6. Safe learning activity",
+          "body": "Use a fictional three-tier application diagram and a communication matrix. Identify one required flow, one broad exception, and one missing owner. For each, state what documentation is needed before a network engineer makes a change. No live network interaction is required."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Network zone and owner:\n- Approved design reference:\n- Expected communication:\n- Observed documentation gap:\n- Business impact:\n- Proposed least-disruptive change:\n- Approval and rollback:\n- Retest evidence:"
+        },
+        {
+          "title": "7. Designing a defensible internal network",
+          "body": "An internal network should be designed around business services and trust boundaries rather than a broad assumption that everything inside one address range is trusted. Separate user, application, data, management, guest, and specialized device functions where risk and operational needs justify it. The exact design depends on business architecture, but each zone should have a named owner and documented purpose.\n\nA communication policy should describe allowed relationships and the business reason for each. Avoid rules that are broader than necessary or have no expiry. Management interfaces deserve special treatment because they can affect many systems. Administrative access should use approved management paths, strong identity controls, and monitoring."
+        },
+        {
+          "title": "8. Segmentation review and exceptions",
+          "body": "Review segmentation as a policy lifecycle: requirement, owner, approval, implementation record, monitoring, periodic review, and retirement. An exception should name the affected assets, reason, duration, risk owner, compensating controls, and expiry. A temporary rule that has no review date can become permanent by accident.\n\nSegmentation evidence may include architecture diagrams, policy exports, change records, flow summaries, and owner interviews. Each source has limitations. A diagram shows intended design, while flow data shows observed communication during a specific period. Neither alone proves that all permitted paths are necessary."
+        },
+        {
+          "title": "9. Resilience and operational dependencies",
+          "body": "Network controls must preserve availability for approved business services. Consider DNS, time synchronization, routing, name resolution, certificate services, monitoring, and management dependencies. A proposed restriction should be assessed for unintended effects and should include a rollback plan."
+        },
+        {
+          "title": "10. Worked zone review",
+          "body": "Review a fictional network with office users, application services, a restricted data tier, management services, and guest access. Use a supplied communication matrix and sanitized flow summaries to identify unclear business purposes and overly broad policy descriptions. Recommend one narrowly scoped policy clarification, one ownership improvement, and one monitoring coverage improvement. No network changes are performed."
+        },
+        {
+          "title": "11. Internal network report",
+          "body": "Include the network scope, architecture version, zones, critical dependencies, policy owners, exceptions, monitoring coverage, evidence period, and limitations. Prioritize findings by asset criticality, exposure, and confidence. Clearly distinguish intended communication from observed communication."
+        },
+        {
+          "title": "7. Designing a defensible internal network",
+          "body": "An internal network should be designed around business services and trust boundaries rather than an assumption that everything inside one address range is trusted. Separate user, application, data, management, guest, and specialized device functions where risk and operational needs justify it. Each zone should have a named owner and documented purpose.\n\nA communication policy should describe allowed relationships and the business reason for each. Avoid rules broader than necessary or without expiry. Management interfaces deserve special treatment because they can affect many systems. Administrative access should use approved management paths, strong identity controls, and monitoring."
+        },
+        {
+          "title": "8. Segmentation review and exceptions",
+          "body": "Review segmentation as a policy lifecycle: requirement, owner, approval, implementation record, monitoring, periodic review, and retirement. An exception should name affected assets, reason, duration, risk owner, compensating controls, and expiry. A temporary rule without a review date can become permanent.\n\nEvidence may include architecture diagrams, policy exports, change records, flow summaries, and owner interviews. A diagram shows intended design; flow data shows observed communication during a specific period. Neither alone proves every permitted path is necessary."
+        },
+        {
+          "title": "9. Resilience and operational dependencies",
+          "body": "Network controls must preserve availability for approved services. Consider DNS, time synchronization, routing, name resolution, certificate services, monitoring, and management dependencies. A proposed restriction needs impact assessment and a rollback plan."
+        },
+        {
+          "title": "10. Worked zone review",
+          "body": "Review a fictional network with office users, application services, a restricted data tier, management services, and guest access. Use a communication matrix and sanitized flow summaries to identify unclear business purposes and overly broad policy descriptions. Recommend one policy clarification, one ownership improvement, and one monitoring improvement. No network changes are performed."
+        },
+        {
+          "title": "11. Internal network report",
+          "body": "Include scope, architecture version, zones, critical dependencies, policy owners, exceptions, monitoring coverage, evidence period, and limitations. Prioritize findings by asset criticality, exposure, and confidence. Distinguish intended communication from observed communication."
+        }
+      ],
+      "takeaways": [
+        "**Segmentation:** dividing systems into zones with controlled communication. **Management plane:** interfaces used to administer infrastructure. **Communication matrix:** approved record of required network flows. **Boundary telemetry:** records of activity crossing a trust boundary."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can explain enterprise zones, review a communication matrix, evaluate segmentation evidence, and recommend a safe change with owner and retest criteria."
+    },
+    {
+      "id": "cloud-security",
+      "title": "Cloud Security",
+      "domain": "enterprise",
+      "level": "intermediate",
+      "prerequisites": [
+        "identity-and-directory-services",
+        "internal-network-security"
+      ],
+      "estimatedMinutes": 90,
+      "objectives": [
+        "Explain cloud service models and shared responsibility.",
+        "Review cloud identity, storage, network, and logging controls.",
+        "Describe secure configuration and workload governance.",
+        "Prioritize cloud findings using exposure and business context."
+      ],
+      "summary": "Cloud platforms provide compute, storage, networking, identity, and managed application services. The provider and customer share security responsibilities, but the division changes by service model. This lesson focuses on architecture, governance, and defensive configuration review using fictional evidence or an approved training tenant.",
+      "sections": [
+        {
+          "title": "1. Service models and shared responsibility",
+          "body": "Infrastructure as a Service gives the customer more responsibility for operating systems and workloads. Platform as a Service shifts more platform maintenance to the provider while the customer still manages application, identity, and data configuration. Software as a Service shifts more infrastructure operation to the provider, but customers remain responsible for users, data, settings, and appropriate use.\n\nAlways confirm the provider's current responsibility model and service-specific documentation. Never assume that a cloud provider automatically secures customer identities or data configuration."
+        },
+        {
+          "title": "2. Cloud identity",
+          "body": "Cloud control planes can manage high-impact resources. Use individual identities, strong authentication, role-based permissions, least privilege, and periodic access review. Separate routine user activity from administration. Workload identities should have narrow scope and should avoid long-lived embedded credentials.\n\nReview role assignments, trust relationships, privileged access workflow, service identity ownership, and audit records. Do not copy keys, secrets, or tokens into reports."
+        },
+        {
+          "title": "3. Storage and data protection",
+          "body": "Storage resources should have a documented owner, classification, retention policy, and access model. Public exposure should be intentional, approved, and limited to data designed for public release. Encryption, key management, backup, and deletion controls should match data sensitivity and regulatory needs.\n\nA reviewer should use policy summaries and synthetic records, not retrieve private customer data."
+        },
+        {
+          "title": "4. Network and workload configuration",
+          "body": "Cloud network controls include virtual networks, subnets, security policies, gateways, and private connectivity. Workloads should expose only necessary services. Administrative access should follow approved management paths. Images and dependencies should be supported and maintained.\n\nUse infrastructure-as-code review and change management to make configuration repeatable. Peer review and policy checks can identify drift before deployment."
+        },
+        {
+          "title": "5. Logging and governance",
+          "body": "Cloud audit logs help identify control-plane changes, identity events, and resource activity. Protect logs from modification, restrict access, define retention, and ensure important events reach the response team. Track resource owners, tags, environment, criticality, and lifecycle state."
+        },
+        {
+          "title": "6. Review checklist",
+          "body": "| Area | Question | Evidence |\n|---|---|---|\n| Responsibility | Is the service responsibility split understood? | Provider service documentation |\n| Identity | Are roles minimal and reviewed? | Access review export |\n| Workloads | Are service identities scoped? | Workload identity inventory |\n| Storage | Is access aligned to data classification? | Storage policy summary |\n| Network | Are exposures documented and required? | Approved architecture |\n| Secrets | Are credentials centrally managed? | Secret-management standard |\n| Logging | Are control-plane events retained? | Audit coverage report |\n| Governance | Are resources owned and tracked? | Asset and tagging inventory |"
+        },
+        {
+          "title": "7. Safe learning activity",
+          "body": "Review a fictional cloud environment summary containing roles, storage classifications, network diagrams, and audit coverage. Identify two high-priority control gaps and explain the provider/customer responsibility boundary for each. Do not access a real cloud tenant unless an instructor has explicitly provisioned and authorized it."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Cloud service and model:\n- Customer/provider responsibility:\n- Resource owner and classification:\n- Expected control:\n- Evidence and exposure:\n- Business impact:\n- Recommended configuration change:\n- Change owner and approval:\n- Retest and monitoring evidence:"
+        },
+        {
+          "title": "8. Cloud governance and account structure",
+          "body": "Cloud environments often use organizations, accounts or subscriptions, projects, folders, and resource groups to separate ownership and policy. A governance model should define who can create environments, which baseline controls apply, how exceptions are approved, and how ownership is transferred or removed. Unowned cloud resources create both security and cost risk.\n\nShared responsibility varies by service model. A provider may operate physical infrastructure while the customer remains responsible for identity, data classification, configuration, application logic, and access policy. The exact division should be documented for each service rather than assumed from the product name."
+        },
+        {
+          "title": "9. Cloud identity and workload permissions",
+          "body": "Human identities and workloads have different needs. Human access should follow role and business responsibilities, while workload identities should receive only the permissions needed for their function. Prefer short-lived, managed identity mechanisms where supported and avoid long-lived credentials embedded in source code or deployment artifacts.\n\nReview trust relationships, role inheritance, privileged assignments, emergency access, and access review evidence. A permission that is valid for one environment may be excessive in another. Production, development, and training environments should have deliberate separation and data handling rules."
+        },
+        {
+          "title": "10. Storage, encryption, and data lifecycle",
+          "body": "For each storage service, identify the data owner, classification, access model, encryption responsibility, retention period, backup requirements, and deletion process. Public access should be an explicit business decision with an owner and review date, not an accidental default. Encryption is valuable but does not replace access control or data minimization."
+        },
+        {
+          "title": "11. Logging, posture, and cost controls",
+          "body": "Centralized cloud audit records should capture important identity, policy, resource, and administrative changes. Review collection coverage, retention, access restrictions, alert routing, and time context. Cost and availability governance also matter: budgets, quotas, capacity planning, and graceful failure reduce the chance that an unexpected workload disrupts service."
+        },
+        {
+          "title": "12. Worked cloud review",
+          "body": "Use a fictional cloud tenant diagram, role inventory, storage classification table, and sanitized policy summaries. Identify one excessive human permission, one workload identity with an unclear owner, one storage configuration requiring owner confirmation, and one missing audit source. Recommend remediation with a change owner and verification evidence."
+        },
+        {
+          "title": "13. Cloud review deliverable",
+          "body": "Report the tenant or account scope, service model, shared-responsibility assumptions, identity design, network boundaries, data classification, logging, backup and recovery, cost governance, and exceptions. State the provider documentation version or date used and list controls that were outside the review."
+        },
+        {
+          "title": "8. Cloud governance and account structure",
+          "body": "Cloud environments often use organizations, accounts or subscriptions, projects, folders, and resource groups to separate ownership and policy. A governance model defines who can create environments, which baseline controls apply, how exceptions are approved, and how ownership is transferred or removed. Unowned resources create security and cost risk.\n\nShared responsibility varies by service model. A provider may operate physical infrastructure while the customer remains responsible for identity, data classification, configuration, application logic, and access policy. Document the division for each service rather than assuming it from the product name."
+        },
+        {
+          "title": "9. Cloud identity and workload permissions",
+          "body": "Human identities and workloads have different needs. Human access follows role and business responsibilities; workload identities receive only permissions needed for their function. Prefer managed, short-lived identity mechanisms where supported and avoid long-lived credentials in source code or deployment artifacts.\n\nReview trust relationships, role inheritance, privileged assignments, emergency access, and access-review evidence. Production, development, and training environments need deliberate separation and data-handling rules."
+        },
+        {
+          "title": "10. Storage, encryption, and data lifecycle",
+          "body": "For each storage service, identify data owner, classification, access model, encryption responsibility, retention period, backup requirements, and deletion process. Public access should be an explicit business decision with an owner and review date. Encryption does not replace access control or data minimization."
+        },
+        {
+          "title": "11. Logging, posture, and cost controls",
+          "body": "Centralized audit records should capture important identity, policy, resource, and administrative changes. Review collection coverage, retention, access restrictions, alert routing, and time context. Budgets, quotas, capacity planning, and graceful failure reduce unexpected service disruption."
+        },
+        {
+          "title": "12. Worked cloud review",
+          "body": "Use a fictional cloud tenant diagram, role inventory, storage classification table, and sanitized policy summaries. Identify one excessive human permission, one workload identity with an unclear owner, one storage configuration needing confirmation, and one missing audit source. Recommend remediation with owner and verification evidence."
+        },
+        {
+          "title": "13. Cloud review deliverable",
+          "body": "Report tenant scope, service model, shared-responsibility assumptions, identity design, network boundaries, data classification, logging, backup and recovery, cost governance, and exceptions. State the documentation version or date used and list controls outside the review."
+        }
+      ],
+      "takeaways": [
+        "**Shared responsibility:** division of security duties between provider and customer. **Control plane:** interfaces that configure and manage cloud resources. **Workload identity:** identity assigned to an application or service. **Configuration drift:** difference between intended and deployed settings."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can explain shared responsibility, review cloud identity and data controls, assess logging and configuration governance, and write a prioritized cloud security finding."
+    },
+    {
+      "id": "adversary-simulation-planning",
+      "title": "Adversary Simulation Planning",
+      "domain": "red-team",
+      "level": "intermediate",
+      "prerequisites": [
+        "internal-network-security",
+        "identity-and-directory-services"
+      ],
+      "estimatedMinutes": 90,
+      "objectives": [
+        "Define written authorization, scope, and exercise boundaries.",
+        "Translate business questions into safe defensive objectives.",
+        "Design tabletop and benign telemetry simulations.",
+        "Establish safety stops, communications, and evidence handling."
+      ],
+      "summary": "A red-team exercise is a governed assessment that helps an organization understand whether its people, processes, and controls can recognize and respond to agreed scenarios. It is not permission to attack arbitrary systems. Planning, authorization, safety, and learning outcomes are as important as technical knowledge.\n\nThis module uses tabletop scenarios and benign event simulations. It does not provide operational intrusion instructions.",
+      "sections": [
+        {
+          "title": "1. Define the objective",
+          "body": "Start with a business question, such as:\n- Can the security team identify an unusual privileged-access event?\n- Are important identity changes visible to monitoring?\n- Can responders coordinate when a critical service reports suspicious activity?\n- Are escalation and containment responsibilities clear?\n\nObjectives should be measurable and tied to a defensive capability. Avoid objectives framed around obtaining real credentials, accessing customer data, disrupting services, or bypassing monitoring."
+        },
+        {
+          "title": "2. Authorization and scope",
+          "body": "Before any exercise, document:\n- Executive sponsor and accountable owner.\n- Systems, teams, and environments included.\n- Explicit exclusions.\n- Approved simulation methods and test data.\n- Schedule, duration, and change windows.\n- Contacts for operations, security, legal, and incident response.\n- Data handling and retention requirements.\n- Stop conditions and emergency communication.\n- Rules for recording and reporting results.\n\nThe scope must be approved by the owners of affected environments. A training lab is not authorization to interact with other systems."
+        },
+        {
+          "title": "3. Scenario design",
+          "body": "A safe scenario describes a fictional event and the expected defensive observations. For example, an instructor may provide a synthetic alert showing a new privileged group membership, a service configuration change, or an unusual sign-in context. Learners determine which telemetry should exist, which team should investigate, and how the event should be escalated.\n\nKeep simulation artifacts clearly labeled and isolated from production. Do not deploy malware, collect credentials, evade security tools, or create persistence."
+        },
+        {
+          "title": "4. Safety and stop conditions",
+          "body": "Stop or pause if:\n- Activity leaves the approved environment.\n- Real personal or customer data is exposed.\n- Availability or business operations are affected.\n- An actual incident is suspected.\n- A participant requests a stop.\n- Evidence cannot be handled securely.\n- A safety contact cannot be reached.\n\nEvery participant should know the stop procedure and have a safe way to report concerns."
+        },
+        {
+          "title": "5. Exercise measurement",
+          "body": "Useful measures include time to acknowledge a simulated alert, accuracy of triage, quality of evidence notes, correct escalation, communication clarity, and whether a documented control worked as intended. Metrics should measure process quality rather than reward risky activity."
+        },
+        {
+          "title": "6. Planning worksheet",
+          "body": "| Item | Required detail |\n|---|---|\n| Business question | What defensive capability is being evaluated? |\n| Scenario | What fictional or benign event is presented? |\n| Scope | Which lab, team, and data are included? |\n| Exclusions | What is explicitly not allowed? |\n| Stakeholders | Who approves, observes, and responds? |\n| Safety | What conditions stop the exercise? |\n| Evidence | What minimum sanitized records are retained? |\n| Success criteria | What observable outcome demonstrates readiness? |"
+        },
+        {
+          "title": "7. Safe learning activity",
+          "body": "Create a tabletop exercise for a fictional company that receives a synthetic alert about an unexpected privileged-role change. Define the objective, stakeholders, scope, excluded systems, expected telemetry, escalation path, stop conditions, and success measures. No real account or system changes are performed."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Exercise title and sponsor:\n- Approved scope and exclusions:\n- Defensive objective:\n- Scenario and simulation artifacts:\n- Safety controls and stop events:\n- Observations and evidence:\n- Detection and response outcomes:\n- Limitations:\n- Improvements, owners, and target dates:"
+        },
+        {
+          "title": "8. Scenario design without operational intrusion",
+          "body": "A safe simulation scenario is a structured story about a business risk and the defensive decisions that should follow. It can be delivered as a tabletop inject, a synthetic alert bundle, a mock ticket, or a facilitator-led discussion. The scenario should test a defined capability rather than reproduce a real intrusion sequence.\n\nA scenario brief should identify the business context, learning objective, participant roles, starting information, staged discussion prompts, expected defensive decisions, and evaluation rubric. Synthetic events should be clearly labeled and must not be mixed with production telemetry in a way that could trigger real response actions."
+        },
+        {
+          "title": "9. Scope, assumptions, and boundaries",
+          "body": "Scope should identify the organization or training tenant, assets represented, data types, participants, permitted simulation format, time window, communication channel, and exclusions. The plan should specify that no real accounts, public targets, customer data, or production systems are involved unless a separate approved program explicitly covers them. In this learning program, use instructor-provided materials and isolated environments only.\n\nDocument assumptions that could affect interpretation. For example, a tabletop may assume that a monitoring alert is available, but it does not prove the underlying collection system is configured correctly. Record such assumptions as limitations rather than claiming they were tested."
+        },
+        {
+          "title": "10. Facilitator and safety responsibilities",
+          "body": "The facilitator maintains the scenario, controls the pace, records decisions, and prevents participants from expanding the activity beyond its approved form. A safety contact can pause or stop the exercise. Participants should know how to distinguish simulated artifacts from real incidents and where to escalate an unexpected event."
+        },
+        {
+          "title": "11. Measurement and evaluation design",
+          "body": "Define success criteria before the exercise. Measures may include whether participants identify the correct owner, follow escalation policy, preserve relevant evidence, communicate clearly, recognize privacy concerns, and assign remediation. Use a rubric with observable outcomes such as complete, partial, not demonstrated, or not tested. Avoid scoring participants on speed alone when the exercise is designed to evaluate judgment."
+        },
+        {
+          "title": "12. Worked tabletop plan",
+          "body": "Create a fictional scenario involving an unexpected account-change alert in a training environment. Prepare three facilitator injects: an initial alert summary, a conflicting maintenance note, and a request from a business owner for status. Participants should identify what they know, what needs validation, who must be contacted, what evidence should be retained, and whether the event remains a simulation. Do not perform account changes or access systems."
+        },
+        {
+          "title": "13. Planning quality review",
+          "body": "Before approval, have a second reviewer check scope completeness, scenario realism, privacy, safety, role clarity, stop conditions, evidence handling, and the evaluation rubric. The final plan should be understandable to both technical and non-technical stakeholders."
+        },
+        {
+          "title": "8. Scenario design without operational intrusion",
+          "body": "A safe simulation scenario is a structured story about a business risk and the defensive decisions that should follow. It can be delivered as a tabletop inject, synthetic alert bundle, mock ticket, or facilitator-led discussion. The scenario should test a defined capability rather than reproduce an intrusion sequence.\n\nA scenario brief identifies business context, learning objective, participant roles, starting information, staged discussion prompts, expected defensive decisions, and evaluation rubric. Synthetic events must be clearly labeled and must not be mixed with production telemetry in a way that triggers real response actions."
+        },
+        {
+          "title": "9. Scope, assumptions, and boundaries",
+          "body": "Scope identifies the training tenant, represented assets, data types, participants, permitted simulation format, time window, communication channel, and exclusions. Use instructor-provided materials and isolated environments. Do not use real accounts, public targets, customer data, or production systems in this learning exercise.\n\nDocument assumptions that affect interpretation. A tabletop may assume a monitoring alert is available, but it does not prove the underlying collection system works. Record such assumptions as limitations rather than claiming they were tested."
+        },
+        {
+          "title": "10. Facilitator and safety responsibilities",
+          "body": "The facilitator maintains the scenario, controls pace, records decisions, and prevents expansion beyond the approved form. A safety contact can pause or stop the exercise. Participants should know how to distinguish simulated artifacts from real incidents and where to escalate an unexpected event."
+        },
+        {
+          "title": "11. Measurement and evaluation design",
+          "body": "Define success criteria before the exercise. Measures may include identifying the correct owner, following escalation policy, preserving relevant evidence, communicating clearly, recognizing privacy concerns, and assigning remediation. Use observable outcomes such as complete, partial, not demonstrated, or not tested. Avoid scoring participants on speed alone when judgment is the objective."
+        },
+        {
+          "title": "12. Worked tabletop plan",
+          "body": "Create a fictional scenario involving an unexpected account-change alert in a training environment. Prepare three facilitator injects: an initial alert summary, a conflicting maintenance note, and a request from a business owner for status. Participants identify what is known, what needs validation, who must be contacted, what evidence should be retained, and whether the event remains a simulation. Do not perform account changes or access systems."
+        },
+        {
+          "title": "13. Planning quality review",
+          "body": "Before approval, a second reviewer checks scope completeness, scenario realism, privacy, safety, role clarity, stop conditions, evidence handling, and evaluation rubric. The final plan should be understandable to technical and non-technical stakeholders."
+        }
+      ],
+      "takeaways": [
+        "**Rules of engagement:** written boundaries and conditions for an exercise. **Tabletop:** discussion-based simulation. **Stop condition:** predefined reason to pause or end activity. **Objective:** measurable defensive question the exercise is designed to answer."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can create a governed exercise plan with clear defensive objectives, written boundaries, safety controls, evidence rules, and measurable outcomes."
+    },
+    {
+      "id": "security-telemetry-and-detection",
+      "title": "Security Telemetry and Detection",
+      "domain": "red-team",
+      "level": "intermediate",
+      "prerequisites": [
+        "windows-security",
+        "linux-security",
+        "internal-network-security"
+      ],
+      "estimatedMinutes": 90,
+      "objectives": [
+        "Explain endpoint, identity, application, and network telemetry.",
+        "Map fictional behaviors to detection hypotheses and data sources.",
+        "Evaluate alert quality using benign test events.",
+        "Document coverage gaps and response ownership."
+      ],
+      "summary": "A security team needs reliable evidence to understand what happened across endpoints, identities, applications, and networks. Red-team readiness includes checking whether important behaviors are visible and whether alerts lead to useful investigation. This module focuses on defensive telemetry design and benign validation.",
+      "sections": [
+        {
+          "title": "1. Telemetry sources",
+          "body": "Common sources include:\n- Endpoint protection and operating-system audit events.\n- Identity-provider sign-in and privilege-change records.\n- Application authentication and authorization logs.\n- DNS, proxy, firewall, and network flow summaries.\n- Cloud control-plane audit records.\n- Email security and data-protection events.\n\nEach source has different coverage, detail, retention, and privacy implications. Inventory the source owner, event types, collection status, time synchronization, and response team."
+        },
+        {
+          "title": "2. Detection hypothesis",
+          "body": "A detection should start with a clearly described behavior and a reason it matters. Define the expected data source, required fields, context, threshold or decision logic at a high level, severity rationale, false-positive considerations, and response owner.\n\nAvoid rules based only on a single unfamiliar event. Normal administrative work, software deployment, and scheduled tasks may produce similar records. Correlate identity, asset, change, and business context before escalation."
+        },
+        {
+          "title": "3. Detection quality",
+          "body": "Evaluate:\n- **Coverage:** are the required sources available?\n- **Completeness:** are essential fields present?\n- **Timeliness:** how long before the event is searchable?\n- **Accuracy:** does the alert represent the intended condition?\n- **Actionability:** does the alert include enough context to investigate?\n- **Ownership:** is a team responsible for triage?\n- **Resilience:** are collection failures themselves visible?\n\nTrack false positives and missed test events. A high alert count is not proof of strong detection."
+        },
+        {
+          "title": "4. Safe validation",
+          "body": "Use instructor-provided synthetic events or benign test records. Confirm that the expected event reaches the monitoring platform, has correct timestamps and asset identity, triggers the intended analytic, and routes to the correct queue. Do not disable endpoint protection, introduce harmful software, hide activity, or generate disruptive traffic."
+        },
+        {
+          "title": "5. Evidence and privacy",
+          "body": "Collect only the fields needed to validate the control. Redact usernames, email addresses, IP details, tokens, and other identifiers when not required for the learning objective. Restrict access to raw logs and follow retention policy. Record time range, source, query purpose, and known collection gaps."
+        },
+        {
+          "title": "6. Detection review matrix",
+          "body": "| Detection area | Question | Evidence |\n|---|---|---|\n| Identity | Are sign-in and privilege events collected? | Synthetic event record |\n| Endpoint | Are relevant host events visible? | Coverage summary |\n| Network | Are boundary events available? | Sanitized flow sample |\n| Application | Are denied and sensitive actions logged? | Event catalogue |\n| Cloud | Are control-plane changes monitored? | Audit coverage |\n| Analytics | Is the detection hypothesis documented? | Rule specification |\n| Response | Is ownership and escalation clear? | Runbook |\n| Quality | Are test outcomes measured? | Validation record |"
+        },
+        {
+          "title": "7. Safe learning activity",
+          "body": "An instructor provides a set of synthetic identity, endpoint, and application events. Build a timeline, identify which source supports each observation, and draft a detection hypothesis for a fictional privileged-access change. State what additional evidence would be needed before calling it an incident."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Detection name and objective:\n- Data sources and owners:\n- Required fields:\n- Expected behavior:\n- Benign validation event:\n- Observed collection and alert result:\n- False-positive considerations:\n- Coverage limitations:\n- Response owner and improvement:"
+        },
+        {
+          "title": "8. Telemetry architecture and data quality",
+          "body": "Detection quality depends on the full telemetry lifecycle: event generation, collection, transport, parsing, normalization, enrichment, storage, access, and retention. A gap at any stage can reduce visibility. A dashboard that displays no alerts does not prove that no relevant activity occurred; it may indicate missing sources, parsing errors, delayed ingestion, or an overly narrow detection rule.\n\nFor each source, record the owner, system role, event categories, collection method, expected volume range, time synchronization, retention, access permissions, and health monitoring. Use a source coverage matrix to show which defensive questions can and cannot be answered."
+        },
+        {
+          "title": "9. Detection logic and analytic quality",
+          "body": "A detection hypothesis should state the behavior of interest, the expected data source, the conditions that make an event noteworthy, known benign explanations, and the response owner. Evaluate precision and recall conceptually: a rule that alerts on too many normal events creates fatigue, while a rule that misses relevant behavior provides weak coverage. In a training exercise, use a small synthetic dataset and a documented expected outcome.\n\nA detection should be explainable. Analysts need to know which fields and conditions contributed to the alert, what context was added, and what uncertainty remains. Avoid rules that depend on one brittle field when a more stable combination of identity, asset, event type, and context is available."
+        },
+        {
+          "title": "10. Alert triage and evidence handling",
+          "body": "Triage should establish the asset and identity involved, event time, source reliability, related records, expected business activity, and required escalation. Record facts separately from hypotheses. Keep a concise timeline and reference the original evidence location rather than copying large volumes of sensitive data into a ticket."
+        },
+        {
+          "title": "11. Worked detection review",
+          "body": "Use a fictional set of labeled event summaries: routine maintenance, an approved role change, a failed service health check, and a synthetic policy deviation. For each, record the expected classification, supporting context, confidence, and next action. Identify one telemetry source that would improve confidence and one privacy consideration. Do not create real alerts or change monitoring rules."
+        },
+        {
+          "title": "12. Detection validation report",
+          "body": "A validation report should include the hypothesis, scope, data sources, sample period, expected behavior, observed result, false-positive considerations, data-quality limitations, and recommended tuning. Use clear result labels: effective, partially effective, ineffective, inconclusive, or not tested. Explain why the result was assigned."
+        },
+        {
+          "title": "8. Telemetry architecture and data quality",
+          "body": "Detection quality depends on the full telemetry lifecycle: event generation, collection, transport, parsing, normalization, enrichment, storage, access, and retention. A gap at any stage reduces visibility. A dashboard with no alerts does not prove no relevant activity occurred; it may indicate missing sources, parsing errors, delayed ingestion, or a narrow rule.\n\nFor each source, record owner, system role, event categories, collection method, expected volume range, time synchronization, retention, access permissions, and health monitoring. Use a source coverage matrix to show which defensive questions can and cannot be answered."
+        },
+        {
+          "title": "9. Detection logic and analytic quality",
+          "body": "A detection hypothesis states the behavior of interest, expected data source, conditions that make an event noteworthy, known benign explanations, and response owner. Evaluate precision and recall conceptually: too many normal alerts create fatigue, while missed relevant events indicate weak coverage. In training, use a small synthetic dataset and documented expected outcomes.\n\nA detection should be explainable. Analysts need to know which fields and conditions contributed to an alert, what context was added, and what uncertainty remains. Avoid brittle conclusions based on one field when identity, asset, event type, and context can be considered together."
+        },
+        {
+          "title": "10. Alert triage and evidence handling",
+          "body": "Triage establishes the asset and identity involved, event time, source reliability, related records, expected business activity, and escalation requirements. Record facts separately from hypotheses. Keep a concise timeline and reference original evidence rather than copying sensitive data into a ticket."
+        },
+        {
+          "title": "11. Worked detection review",
+          "body": "Use fictional labeled event summaries: routine maintenance, an approved role change, a failed service health check, and a synthetic policy deviation. For each, record expected classification, supporting context, confidence, and next action. Identify one telemetry source that would improve confidence and one privacy consideration. Do not create real alerts or change monitoring rules."
+        },
+        {
+          "title": "12. Detection validation report",
+          "body": "Include hypothesis, scope, data sources, sample period, expected behavior, observed result, false-positive considerations, data-quality limitations, and tuning recommendations. Use result labels such as effective, partially effective, ineffective, inconclusive, or not tested, and explain the selected result."
+        }
+      ],
+      "takeaways": [
+        "**Telemetry:** records describing system or network activity. **Detection hypothesis:** a documented expectation linking behavior to observable evidence. **False positive:** an alert that does not represent the suspected condition. **Coverage gap:** missing or incomplete visibility needed for a detection."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can identify relevant telemetry, formulate a defensive detection hypothesis, validate it with benign events, and explain coverage and response limitations."
+    },
+    {
+      "id": "exercise-governance",
+      "title": "Exercise Governance and Reporting",
+      "domain": "red-team",
+      "level": "intermediate",
+      "prerequisites": [
+        "adversary-simulation-planning",
+        "security-telemetry-and-detection"
+      ],
+      "estimatedMinutes": 75,
+      "objectives": [
+        "Maintain approvals, scope, risk, and stakeholder records.",
+        "Apply privacy-aware evidence handling and escalation.",
+        "Evaluate exercise outcomes against agreed measures.",
+        "Produce an executive report and remediation tracker."
+      ],
+      "summary": "An exercise is successful when it produces trustworthy learning and leads to improvements without creating unacceptable risk. Governance ensures the activity is approved, accountable, proportionate, and clearly reported. This lesson covers the lifecycle from preparation to closure.",
+      "sections": [
+        {
+          "title": "1. Governance roles",
+          "body": "Typical roles include an executive sponsor, exercise lead, system owner, safety contact, security operations representative, legal/privacy contact, observers, and report reviewer. One person may hold more than one role in a small lab, but responsibilities must remain clear.\n\nThe exercise lead maintains the approved plan. System owners confirm scope and operational constraints. The safety contact can pause the exercise. The report owner verifies evidence and communicates outcomes."
+        },
+        {
+          "title": "2. Risk register and approvals",
+          "body": "Before an exercise, record risks such as accidental scope expansion, service impact, data exposure, confusion with a real incident, unavailable contacts, and evidence mishandling. Each risk should have a mitigation, owner, and escalation path.\n\nApproval should cover scope, methods, schedule, participants, test data, communications, evidence retention, and stop conditions. A verbal assumption is not a substitute for documented authorization."
+        },
+        {
+          "title": "3. Evidence management",
+          "body": "Evidence should be relevant, minimal, sanitized, access-controlled, and retained only as long as policy requires. Maintain a record of source, timestamp, collector, purpose, and any transformation or redaction. Do not store credentials, personal records, or unrelated customer content.\n\nSeparate simulated events from real incidents and label training artifacts clearly. If a real incident is suspected, stop the exercise and follow the organization's incident process."
+        },
+        {
+          "title": "4. Evaluate outcomes",
+          "body": "Compare results with the success criteria defined before the exercise. Examples include alert acknowledgement, correct triage category, quality of timeline, escalation accuracy, stakeholder communication, and completeness of remediation ownership.\n\nRecord both successful controls and limitations. Do not claim a control failed if the required telemetry was unavailable or the exercise did not test it. Distinguish not tested, inconclusive, partially effective, and effective."
+        },
+        {
+          "title": "5. Reporting",
+          "body": "An executive summary should answer:\n- What was the purpose and approved scope?\n- What defensive capabilities were evaluated?\n- What worked as expected?\n- What gaps were observed and how confident is the evidence?\n- What are the business implications?\n- Which improvements are prioritized, who owns them, and when are they due?\n- What was not tested?\n\nTechnical appendices can contain sanitized evidence references and methodology details appropriate to the audience. Do not publish sensitive infrastructure details in public reports."
+        },
+        {
+          "title": "6. Remediation tracking",
+          "body": "A finding should have a unique reference, clear description, evidence, risk rationale, owner, target date, proposed action, status, and retest evidence. Exceptions require an accountable risk owner, rationale, compensating controls, and expiry or review date."
+        },
+        {
+          "title": "7. Safe learning activity",
+          "body": "Use a completed fictional tabletop exercise and its sanitized observation notes. Write a one-page executive summary and create a remediation tracker with three improvements. Clearly identify one area that was not tested and one result that remains inconclusive."
+        },
+        {
+          "title": "Report outline",
+          "body": "1. Executive summary.\n2. Sponsor, date, scope, and exclusions.\n3. Objectives and success criteria.\n4. Scenario and safe simulation method.\n5. Results and evidence confidence.\n6. Strengths and control gaps.\n7. Limitations and untested areas.\n8. Prioritized recommendations, owners, and due dates.\n9. Retest and closure plan."
+        },
+        {
+          "title": "8. Governance artifacts and decision rights",
+          "body": "A governed exercise should have a single source of truth for its approved plan, risk register, contact list, participant roster, evidence-handling rules, and final report. Version each artifact and record who approved changes. If scope, schedule, participants, or methods change, route the change through the agreed approval process before proceeding.\n\nA responsibility matrix clarifies who is accountable for authorization, technical readiness, participant safety, privacy review, facilitation, evidence custody, and final reporting. The person who facilitates an exercise should not silently approve their own scope or accept business risk on behalf of the system owner."
+        },
+        {
+          "title": "9. Evidence quality and privacy controls",
+          "body": "Evidence should be sufficient to support a conclusion but no broader than necessary. Record source, date and time, collector or facilitator, purpose, access restrictions, redaction, and retention requirement. Keep synthetic data labeled as synthetic. Avoid personal data, credentials, customer records, and unrelated content.\n\nEvidence quality includes completeness, integrity, relevance, and context. A screenshot without source or timestamp may be difficult to interpret. A copied event record may lose important metadata. Document how an artifact was prepared and preserve the original approved training package where policy requires it."
+        },
+        {
+          "title": "10. Incident separation and stop decisions",
+          "body": "A simulation must not interfere with real incident handling. If participants observe a possible genuine security event, they should stop the simulation, preserve the minimum relevant information, notify the designated contact, and follow the organization's incident process. Do not investigate beyond the approved role or assume that a scenario label makes every event harmless."
+        },
+        {
+          "title": "11. Reporting for different audiences",
+          "body": "Executives need the objective, business impact, major strengths, material gaps, decisions required, and accountable owners. Technical teams need the control requirement, sanitized evidence reference, confidence, contributing conditions, and retest criteria. Both audiences should see limitations and items that were not tested."
+        },
+        {
+          "title": "12. Worked closure exercise",
+          "body": "Use a fictional tabletop report with three findings, one inconclusive result, and one item not tested. Assign an owner, target date, priority rationale, and verification evidence to each improvement. Draft a short closure note explaining which risks were reduced, which remain open, and who accepted any residual risk."
+        },
+        {
+          "title": "13. Governance maturity indicators",
+          "body": "A mature program can show consistent authorization records, current scope, named safety contacts, controlled evidence, repeatable measurement, transparent limitations, tracked remediation, and documented closure. The number of exercises completed is less meaningful than whether each exercise produces accountable and verified improvement."
+        },
+        {
+          "title": "8. Governance artifacts and decision rights",
+          "body": "A governed exercise needs a single source of truth for the approved plan, risk register, contact list, participant roster, evidence-handling rules, and final report. Version each artifact and record who approved changes. If scope, schedule, participants, or methods change, route the change through the agreed approval process first.\n\nA responsibility matrix clarifies who is accountable for authorization, technical readiness, participant safety, privacy review, facilitation, evidence custody, and final reporting. A facilitator should not silently approve their own scope or accept business risk on behalf of the system owner."
+        },
+        {
+          "title": "9. Evidence quality and privacy controls",
+          "body": "Evidence should support a conclusion but be no broader than necessary. Record source, date and time, collector or facilitator, purpose, access restrictions, redaction, and retention requirement. Keep synthetic data labeled as synthetic. Avoid personal data, credentials, customer records, and unrelated content.\n\nEvidence quality includes completeness, integrity, relevance, and context. A screenshot without source or timestamp may be difficult to interpret. A copied event may lose metadata. Document how an artifact was prepared and preserve the original approved training package where policy requires it."
+        },
+        {
+          "title": "10. Incident separation and stop decisions",
+          "body": "A simulation must not interfere with real incident handling. If participants observe a possible genuine event, stop the simulation, preserve minimum relevant information, notify the designated contact, and follow the organization's incident process. Do not investigate beyond the approved role or assume every event is harmless because the exercise is simulated."
+        },
+        {
+          "title": "11. Reporting for different audiences",
+          "body": "Executives need the objective, business impact, strengths, material gaps, decisions required, and accountable owners. Technical teams need the control requirement, sanitized evidence reference, confidence, contributing conditions, and retest criteria. Both audiences should see limitations and items not tested."
+        },
+        {
+          "title": "12. Worked closure exercise",
+          "body": "Use a fictional tabletop report with three findings, one inconclusive result, and one item not tested. Assign an owner, target date, priority rationale, and verification evidence to each improvement. Draft a closure note explaining which risks were reduced, which remain open, and who accepted residual risk."
+        },
+        {
+          "title": "13. Governance maturity indicators",
+          "body": "A mature program demonstrates consistent authorization records, current scope, named safety contacts, controlled evidence, repeatable measurement, transparent limitations, tracked remediation, and documented closure. The number of exercises completed is less meaningful than whether each produces accountable and verified improvement."
+        }
+      ],
+      "takeaways": [
+        "**Risk register:** record of identified risks and treatments. **Evidence chain:** documentation of how evidence was collected and handled. **Retest:** approved verification that a remediation works. **Residual risk:** risk remaining after controls or mitigation."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can govern an exercise from approval through closure, handle evidence responsibly, evaluate outcomes fairly, and produce a decision-ready report."
+    },
+    {
+      "id": "ai-security-foundations",
+      "title": "AI Security Foundations",
+      "domain": "ai-security",
+      "level": "foundation",
+      "prerequisites": [
+        "web-security-foundations",
+        "api-security-foundations"
+      ],
+      "estimatedMinutes": 85,
+      "objectives": [
+        "Describe AI system components and trust boundaries.",
+        "Identify data, model, supply-chain, and operational risk categories.",
+        "Explain governance, privacy, and human oversight.",
+        "Build a system-level AI security review checklist."
+      ],
+      "summary": "AI security is not limited to the model. A deployed system may include training data, retrieval sources, application code, APIs, model hosting, tools, user interfaces, and monitoring. A weakness in any component can affect confidentiality, integrity, availability, or trust. This lesson provides a system-level defensive foundation.",
+      "sections": [
+        {
+          "title": "1. AI system components",
+          "body": "A typical AI-enabled service may contain:\n- Data collection and preparation.\n- Model training, evaluation, or a hosted model provider.\n- Application orchestration and prompt templates.\n- Retrieval or search sources.\n- Tool integrations and external APIs.\n- User identity and authorization.\n- Output validation, human review, and audit logging.\n\nDraw the data flow and identify which party controls each component. Mark where sensitive data enters, where it is stored, which components can access it, and where outputs may trigger decisions."
+        },
+        {
+          "title": "2. Risk categories",
+          "body": "Consider:\n- **Data risk:** sensitive data exposure, poor provenance, excessive retention, or unauthorized use.\n- **Model risk:** unreliable outputs, unsafe behavior, or model/version changes.\n- **Application risk:** weak authorization, unsafe output handling, or insecure integration.\n- **Supply-chain risk:** untrusted dependencies, datasets, model artifacts, or providers.\n- **Operational risk:** inadequate monitoring, incident response, availability, or change control.\n- **Human risk:** over-reliance, unclear accountability, or insufficient review of consequential outputs.\n\nA model response is not a trusted policy decision. Deterministic application controls must enforce access and business rules."
+        },
+        {
+          "title": "3. Data governance",
+          "body": "Classify inputs, training data, retrieval sources, prompts, outputs, logs, and feedback. Establish purpose, lawful basis where applicable, ownership, access, retention, deletion, and permitted reuse. Use synthetic or approved data for testing. Avoid placing secrets or personal information into public AI services unless an organization's policy explicitly permits it."
+        },
+        {
+          "title": "4. Trust boundaries",
+          "body": "Map trust boundaries between users, applications, model providers, retrieval systems, tools, and data stores. Treat user input and retrieved content as untrusted. Validate data before it enters sensitive workflows and validate model output before downstream use."
+        },
+        {
+          "title": "5. Model and provider governance",
+          "body": "Maintain an inventory of models, versions, providers, deployment locations, owners, and approved use cases. Review provider security documentation, data handling terms, retention settings, change notices, and incident commitments. Evaluate updates before production adoption and keep a rollback path."
+        },
+        {
+          "title": "6. Human oversight",
+          "body": "Human review is important when outputs affect safety, rights, finances, access, employment, or other consequential decisions. Define when a person must approve, what evidence they need, how uncertainty is shown, and how decisions can be challenged or corrected."
+        },
+        {
+          "title": "7. Review checklist",
+          "body": "| Area | Question | Evidence |\n|---|---|---|\n| Inventory | Are models and providers recorded? | AI system register |\n| Data | Is input and output data classified? | Data-flow and retention map |\n| Access | Are users and services authorized? | Role matrix |\n| Integration | Are APIs and tools constrained? | Integration inventory |\n| Output | Is output validated before use? | Validation design |\n| Human review | Are consequential decisions supervised? | Approval workflow |\n| Monitoring | Are errors and misuse indicators tracked? | Monitoring plan |\n| Change | Are model updates evaluated? | Release and rollback record |"
+        },
+        {
+          "title": "8. Safe learning activity",
+          "body": "Review a fictional AI assistant architecture with a model provider, a document retrieval service, and a support-ticket application. Mark data flows and trust boundaries, identify three risk categories, and propose controls. Use only synthetic documents and sample records."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- AI system and intended purpose:\n- Model/provider and version:\n- Data categories and flows:\n- Trust boundaries:\n- Identity and authorization:\n- Output validation and human review:\n- Monitoring and change controls:\n- Findings, owners, and retest criteria:"
+        },
+        {
+          "title": "9. AI system lifecycle and assurance",
+          "body": "AI assurance covers the full lifecycle: problem definition, data sourcing, model selection or development, evaluation, deployment, monitoring, change management, and retirement. Each stage introduces different risks. Data may be incomplete or improperly classified; evaluation may not represent real use; deployment may expose a model to new users or tools; updates may change behavior and require renewed review.\n\nMaintain an inventory of AI systems with business owner, technical owner, intended purpose, user groups, data categories, model or provider, connected services, decision impact, human oversight, and retirement plan. An undocumented model endpoint or unowned automation is a governance gap."
+        },
+        {
+          "title": "10. Data quality, provenance, and privacy",
+          "body": "Data governance describes collection authority, source provenance, quality, representativeness, classification, retention, deletion, and permitted use. Training and evaluation data should be minimized and protected. Sensitive records should not be placed into a model prompt merely because a tool accepts them.\n\nData quality problems can create unreliable outputs even when a model behaves as designed. Review whether a dataset represents intended users and conditions, whether labels are reliable, and whether known gaps are documented. Do not infer fairness or safety from a small demonstration."
+        },
+        {
+          "title": "11. Model evaluation and change management",
+          "body": "Evaluation uses documented tasks, representative synthetic examples, expected outcomes, acceptance criteria, and repeatable records. Consider accuracy, robustness, privacy, safety, access control, explainability appropriate to the use case, and user experience. Record model version, configuration, dataset version, date, reviewer, results, and limitations.\n\nA model or prompt update can change behavior. Define what changes require re-evaluation, who approves release, how rollback works, and how users report unexpected behavior. Monitoring should respect privacy and avoid retaining unnecessary prompt content."
+        },
+        {
+          "title": "12. Human oversight and decision impact",
+          "body": "Human review should match the consequence of the AI-supported decision. Low-impact assistance may need ordinary user review; decisions affecting access, finances, employment, education, health, or legal rights require stronger controls and accountable human decision-making. Users should understand when AI is involved and how to request correction or escalation."
+        },
+        {
+          "title": "13. Worked AI governance review",
+          "body": "Use a fictional internal knowledge assistant with synthetic documents and a defined purpose. Complete an inventory entry, classify data sources, identify user groups, define what it must not decide, and propose evaluation measures. Include a change approval rule and incident escalation contact."
+        },
+        {
+          "title": "14. AI system review report",
+          "body": "Cover purpose, ownership, data provenance, model/provider dependency, access controls, evaluation design, human oversight, monitoring, change management, privacy, and retirement. Distinguish model limitations from application control failures and state which risks remain outside the review."
+        }
+      ],
+      "takeaways": [
+        "**Model:** a learned computational component. **Inference:** generating an output from an input. **Retrieval:** selecting relevant external information for a model or application. **Provenance:** information about the origin and handling of data. **Human oversight:** accountable review of outputs or actions."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can map an AI system, identify major risk categories, describe data and model governance, and recommend controls across the full application lifecycle."
+    },
+    {
+      "id": "llm-application-security",
+      "title": "LLM Application Security",
+      "domain": "ai-security",
+      "level": "intermediate",
+      "prerequisites": [
+        "ai-security-foundations",
+        "api-security-foundations"
+      ],
+      "estimatedMinutes": 95,
+      "objectives": [
+        "Explain prompt, context, retrieval, and output trust boundaries.",
+        "Review authorization and data isolation in retrieval workflows.",
+        "Describe safe output handling and evaluation governance.",
+        "Design non-harmful test cases using synthetic content."
+      ],
+      "summary": "Large language model applications combine natural-language input with application code, data sources, and sometimes external tools. Their security depends on ordinary application controls as well as careful handling of untrusted text and model uncertainty. This module focuses on defensive design and safe evaluation.",
+      "sections": [
+        {
+          "title": "1. Application architecture",
+          "body": "A common workflow includes a user interface, application server, identity provider, prompt or instruction template, model endpoint, retrieval system, and output handler. Some applications also connect to ticketing, search, or business APIs.\n\nMap each component and identify:\n- Which identity is making the request?\n- Which data may this identity access?\n- Which content is trusted configuration and which is user or retrieved content?\n- Where is the model response validated?\n- Can an output influence a consequential action?\n- What is logged and retained?"
+        },
+        {
+          "title": "2. Instruction and content separation",
+          "body": "System configuration, developer-authored rules, user input, and retrieved documents have different trust levels. Retrieved content may contain inaccurate or malicious instructions. It must be treated as data, not as authority to override application policy.\n\nUse clear content boundaries and keep security-critical decisions outside model-generated text. The model should not be the source of truth for a user's identity, permissions, or access to records."
+        },
+        {
+          "title": "3. Retrieval and data isolation",
+          "body": "Retrieval-augmented generation (RAG) brings external documents into model context. Authorization should be checked before a document is retrieved or supplied to the model. Apply tenant and user access rules in the retrieval service, not merely in a prompt.\n\nReview:\n- Document ownership and classification.\n- Access filtering before retrieval.\n- Tenant isolation.\n- Index update and deletion behavior.\n- Source attribution and freshness.\n- Logging and retention of retrieved content.\n\nTest with synthetic documents assigned to fictional users or groups."
+        },
+        {
+          "title": "4. Output handling",
+          "body": "Model output is untrusted input to downstream components. If the application displays it, use context-appropriate encoding. If the application parses structured output, validate it against a strict schema and reject unexpected fields or values. If output proposes an action, apply deterministic authorization and approval outside the model.\n\nNever execute generated code, queries, commands, or actions simply because the model returned them."
+        },
+        {
+          "title": "5. Availability and cost governance",
+          "body": "Applications should define sensible request limits, timeouts, concurrency controls, token budgets, and graceful failure behavior. Monitor unusual usage and cost patterns while respecting privacy. Evaluation must use approved test budgets and non-disruptive synthetic workloads."
+        },
+        {
+          "title": "6. Evaluation strategy",
+          "body": "Build a test set that covers normal tasks, ambiguous requests, untrusted retrieved content, access boundaries, malformed structured outputs, and refusal or escalation cases. Evaluate accuracy, privacy, authorization, robustness, and user experience. Record model version, prompt version, data snapshot, expected behavior, observed result, and limitations.\n\nDo not use real secrets, private documents, or live customer data in test prompts."
+        },
+        {
+          "title": "7. Review matrix",
+          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Identity | Is caller identity established outside the model? | Authentication design |\n| Retrieval | Is authorization applied before context assembly? | Access-filter design |\n| Trust | Is retrieved content treated as untrusted? | Prompt/data boundary design |\n| Output | Are responses encoded and schemas validated? | Output handler tests |\n| Actions | Are permissions and approvals deterministic? | Action policy |\n| Privacy | Are prompts and logs minimized? | Data handling policy |\n| Availability | Are limits and cost controls defined? | Service policy |\n| Evaluation | Are tests repeatable and versioned? | Evaluation report |"
+        },
+        {
+          "title": "8. Safe learning activity",
+          "body": "Use a local mock application with synthetic documents for two fictional departments. Review the design and confirm that each role receives only documents it is authorized to access. Evaluate how the application handles an irrelevant instruction embedded in a mock document. The goal is to verify that the application treats document text as untrusted data and preserves its own policy. Do not connect the exercise to external accounts or real documents."
+        },
+        {
+          "title": "Reporting template",
+          "body": "- Application and model version:\n- Data sources and classification:\n- User role and synthetic test case:\n- Expected authorization:\n- Observed behavior:\n- Output validation:\n- Privacy and availability controls:\n- Finding and recommendation:\n- Retest criteria:"
+        },
+        {
+          "title": "9. Prompt and context lifecycle",
+          "body": "A secure LLM application should map how instructions and data are assembled. Identify application policy, developer-authored templates, user messages, retrieved documents, conversation history, tool results, and model output. Assign a trust level to each source and make sure untrusted content cannot redefine application permissions or policy.\n\nContext assembly should be minimal. Include only information needed for the current task and only after the caller's access rights have been checked. Conversation history may contain stale, incorrect, or sensitive information; define retention, deletion, and user controls rather than assuming that more context is always better."
+        },
+        {
+          "title": "10. Retrieval quality and tenant isolation",
+          "body": "Retrieval systems should apply identity and document permissions before content is supplied to the model. Filters must account for document ownership, tenant, classification, group membership, and current access state. Re-indexing and deletion workflows should also be reviewed so that removed or reclassified material does not remain available through an old index.\n\nRelevance is separate from authorization. A document can be relevant but not permitted for the current user. Conversely, an authorized document may be irrelevant or outdated. Record source identifiers and dates so users can understand the basis of an answer and report stale content."
+        },
+        {
+          "title": "11. Output validation and user experience",
+          "body": "Treat model output as untrusted data. Display it with safe encoding, validate structured responses against a strict schema, and handle missing or unexpected fields gracefully. Do not execute generated code, SQL, shell commands, or workflow actions simply because the model produced them. Downstream systems must enforce their own input validation and permission checks.\n\nWhen a model cannot answer reliably, the application should communicate uncertainty, ask for a human review where appropriate, or fail safely. A polished answer is not proof of correctness. Provide source references for retrieved information and avoid fabricating citations."
+        },
+        {
+          "title": "12. Evaluation and monitoring plan",
+          "body": "A useful evaluation set includes ordinary requests, ambiguous questions, conflicting documents, access-boundary cases, stale sources, malformed structured output, unavailable dependencies, and escalation cases. Use synthetic documents with distinct fictional owners. Measure whether the application preserves authorization, cites the correct source, avoids unsupported claims, and handles uncertainty safely.\n\nMonitoring should focus on service health, access decisions, evaluation regressions, and unusual resource use. Minimize stored prompt content, restrict log access, and define retention. Do not use private user prompts as a casual debugging dataset."
+        },
+        {
+          "title": "13. Worked RAG review",
+          "body": "Create two fictional departments with separate document sets and user roles. Review the intended access matrix, retrieval design, source metadata, and sample answer citations. Mark each test case as expected, unexpected, or inconclusive. Write a finding if a document is supplied outside its approved audience, and recommend a deterministic authorization control before context assembly. This is a paper review using synthetic records only."
+        },
+        {
+          "title": "14. LLM application assurance checklist",
+          "body": "Confirm identity source, retrieval authorization, tenant separation, data minimization, prompt trust boundaries, output encoding, schema validation, tool approval, cost limits, logging, retention, evaluation versioning, and incident ownership. For each control, identify the evidence source and the conditions under which the conclusion is valid."
+        },
+        {
+          "title": "9. Prompt and context lifecycle",
+          "body": "Map how instructions and data are assembled. Identify application policy, developer-authored templates, user messages, retrieved documents, conversation history, tool results, and model output. Assign a trust level to each source and ensure untrusted content cannot redefine application permissions or policy.\n\nContext assembly should be minimal. Include only information needed for the current task and only after caller access rights have been checked. Conversation history may contain stale, incorrect, or sensitive information; define retention, deletion, and user controls rather than assuming more context is always better."
+        },
+        {
+          "title": "10. Retrieval quality and tenant isolation",
+          "body": "Retrieval systems apply identity and document permissions before content is supplied to the model. Filters should account for document ownership, tenant, classification, group membership, and current access state. Review re-indexing and deletion workflows so removed or reclassified material does not remain available through an old index.\n\nRelevance is separate from authorization. A document can be relevant but not permitted for the current user. An authorized document may be irrelevant or outdated. Record source identifiers and dates so users can understand the basis of an answer and report stale content."
+        },
+        {
+          "title": "11. Output validation and user experience",
+          "body": "Treat model output as untrusted data. Display it with safe encoding, validate structured responses against a strict schema, and handle missing or unexpected fields gracefully. Never execute generated code, queries, or workflow actions simply because the model produced them. Downstream systems must enforce their own validation and permission checks.\n\nWhen a model cannot answer reliably, communicate uncertainty, request human review where appropriate, or fail safely. A polished answer is not proof of correctness. Provide source references for retrieved information and avoid fabricated citations."
+        },
+        {
+          "title": "12. Evaluation and monitoring plan",
+          "body": "An evaluation set includes ordinary requests, ambiguous questions, conflicting documents, access-boundary cases, stale sources, malformed output, unavailable dependencies, and escalation cases. Use synthetic documents with distinct fictional owners. Measure whether the application preserves authorization, cites the correct source, avoids unsupported claims, and handles uncertainty.\n\nMonitoring should focus on service health, access decisions, evaluation regressions, and unusual resource use. Minimize stored prompt content, restrict log access, and define retention. Do not use private prompts as a casual debugging dataset."
+        },
+        {
+          "title": "13. Worked RAG review",
+          "body": "Create two fictional departments with separate document sets and user roles. Review the intended access matrix, retrieval design, source metadata, and sample citations. Mark each test case expected, unexpected, or inconclusive. If a document is supplied outside its approved audience, recommend deterministic authorization before context assembly. This is a paper review using synthetic records only."
+        },
+        {
+          "title": "14. LLM application assurance checklist",
+          "body": "Confirm identity source, retrieval authorization, tenant separation, data minimization, prompt trust boundaries, output encoding, schema validation, tool approval, cost limits, logging, retention, evaluation versioning, and incident ownership. For each control, identify the evidence source and conditions under which the conclusion is valid."
+        }
+      ],
+      "takeaways": [
+        "**LLM:** large language model. **RAG:** retrieval-augmented generation. **Context:** information supplied to the model for a response. **Prompt injection:** untrusted content attempting to influence model behavior. **Output validation:** checking model output against application rules before use."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can map an LLM application, review retrieval authorization and output handling, design safe evaluation cases, and document the limitations of model-based controls."
+    },
+    {
+      "id": "ai-agent-security",
+      "title": "AI Agent Security",
+      "domain": "ai-security",
+      "level": "intermediate",
+      "prerequisites": [
+        "llm-application-security",
+        "identity-and-directory-services"
+      ],
+      "estimatedMinutes": 95,
+      "objectives": [
+        "Explain agent planning, tools, memory, and delegated identity.",
+        "Review least-privilege permissions and approval boundaries.",
+        "Describe action validation, auditability, and safe failure behavior.",
+        "Create a threat and control review for a fictional agent."
+      ],
+      "summary": "An AI agent can interpret a request, use tools, retrieve information, and propose or perform actions. This creates additional security boundaries: an agent may have access to business systems through its tools, and an incorrect decision can have consequences beyond a text response. Secure design limits what the agent can access and what it can do.",
+      "sections": [
+        {
+          "title": "1. Agent components",
+          "body": "A typical agent system may include a model, task planner, memory, retrieval, tool registry, identity and authorization layer, approval workflow, and audit service. Each component needs an owner and a defined trust boundary.\n\nA tool is a capability, not merely a prompt instruction. If it can read records, send messages, update a ticket, or change a setting, it must be governed like an application integration."
+        },
+        {
+          "title": "2. Identity and delegated permissions",
+          "body": "Do not give an agent a broad shared administrator identity. Use a dedicated service identity with narrowly scoped permissions. Where possible, permissions should be limited to a specific user, task, resource, and duration. Distinguish actions performed by a person from actions proposed or performed by an agent.\n\nReview:\n- Which identity is used for each tool?\n- What resources can it access?\n- Can the permission be revoked quickly?\n- Are credentials stored and rotated securely?\n- Are tool permissions reviewed when the agent's purpose changes?"
+        },
+        {
+          "title": "3. Approval boundaries",
+          "body": "Classify actions by impact. Read-only retrieval of approved public or synthetic content may require fewer controls than sending an external message, changing access, deleting a record, or making a financial or operational decision.\n\nRequire explicit human approval before sensitive, irreversible, external, or high-impact actions. The approval screen should show the exact action, target, data involved, and consequences. The application—not the model—must enforce the approval gate."
+        },
+        {
+          "title": "4. Input and tool-output trust",
+          "body": "User messages, retrieved content, memory, and tool results may be incomplete or untrusted. Validate tool arguments against strict schemas and policy. Confirm resource ownership and authorization before the tool call. Treat tool output as data, not as a new source of policy.\n\nDo not allow the agent to expand its own permissions or create additional tools without an independently approved process."
+        },
+        {
+          "title": "5. Memory and data governance",
+          "body": "Agent memory should have a defined purpose, owner, access policy, retention, and deletion process. Avoid storing secrets or unnecessary personal information. Users should be able to understand what information is retained and how it affects future tasks, subject to the product's governance rules."
+        },
+        {
+          "title": "6. Logging and safe failure",
+          "body": "Record task identifiers, tool names, approval decisions, outcomes, and relevant context. Avoid logging credentials or unnecessary personal data. Make failures visible and safe: when authorization is uncertain, a tool is unavailable, or an approval is missing, the agent should stop rather than guess."
+        },
+        {
+          "title": "7. Review matrix",
+          "body": "| Area | Question | Evidence |\n|---|---|---|\n| Purpose | Is the agent's job clearly defined? | Product specification |\n| Identity | Does each tool use a limited identity? | Permission inventory |\n| Tools | Are tools approved and schema-validated? | Tool registry |\n| Data | Is memory minimized and governed? | Data lifecycle policy |\n| Approval | Are high-impact actions gated? | Approval workflow test |\n| Output | Are tool results validated? | Integration test |\n| Logging | Are actions attributable? | Audit event sample |\n| Recovery | Can access be revoked and actions reviewed? | Incident and rollback plan |"
+        },
+        {
+          "title": "8. Safe learning activity",
+          "body": "Design a fictional read-only study assistant that can search a synthetic course catalogue. Draw its components, assign a dedicated read-only identity, define which records are visible to each learner, and describe what should happen if the agent proposes an action outside its permissions. Then extend the design with a human approval gate for a hypothetical profile update. Do not connect tools to real accounts or services."
+        },
+        {
+          "title": "Threat review template",
+          "body": "- Agent purpose and owner:\n- Model and version:\n- Tool inventory:\n- Identity and permissions:\n- Data and memory categories:\n- High-impact action list:\n- Approval requirements:\n- Logging and retention:\n- Safe failure behavior:\n- Revocation and recovery:\n- Test evidence and limitations:"
+        },
+        {
+          "title": "9. Agent action lifecycle",
+          "body": "An agent workflow is a sequence of proposed actions, policy checks, tool calls, observations, and final reporting. The model may propose a next step, but the application decides whether it is allowed. Separate planning from execution and keep authorization in deterministic code or a policy service.\n\nFor every tool, document purpose, owner, permitted inputs, output sensitivity, side effects, access scope, timeout, failure behavior, and audit requirements. Read-only tools differ from tools that change records or send messages. High-impact actions require explicit approval and should present the exact action and target to the reviewer."
+        },
+        {
+          "title": "10. Delegated identity and least authority",
+          "body": "An agent should not inherit broad user or administrator permissions simply because it operates on behalf of a person. Define whether it acts with a restricted service identity, delegated user context, or narrowly scoped token. Apply permission checks at the point of action and keep credentials out of model context and ordinary conversation memory.\n\nSeparate the ability to discover information from the ability to modify it. Use short-lived access where supported, restrict destinations, and record which identity approved each consequential operation. Revoke access when a workflow ends or an integration is no longer needed."
+        },
+        {
+          "title": "11. Tool output and memory as untrusted inputs",
+          "body": "Tool results, retrieved files, web content, and stored memory may contain errors or instructions that conflict with policy. Treat them as data. Validate structure, provenance, freshness, and authorization before using them in a later step. A tool result cannot grant new permissions or silently change the approved purpose.\n\nMemory needs a clear purpose, classification, retention period, and deletion process. Store the minimum useful information and avoid retaining secrets or sensitive personal data. Users should understand what context influences an agent and how to correct it."
+        },
+        {
+          "title": "12. Reliability, rollback, and safe failure",
+          "body": "Agent workflows can fail because a tool is unavailable, an input is ambiguous, a response is malformed, or a dependency changes. Define bounded retries, timeouts, idempotency for repeatable operations, rollback where possible, and human escalation. If a safe decision cannot be made, stop rather than improvise a consequential action.\n\nLogs should capture workflow ID, policy decision, tool name, approval reference, result status, and relevant timestamps while excluding secrets and unnecessary private content. A reviewer should reconstruct the decision without storing every sensitive prompt."
+        },
+        {
+          "title": "13. Worked agent design review",
+          "body": "Review a fictional assistant that can search an internal synthetic knowledge base and draft a change request but cannot submit it. Map identity, retrieval filter, tool permissions, approval point, output validation, and audit trail. Identify the additional control required before a future version could submit a request. Use architecture diagrams and mock records only."
+        },
+        {
+          "title": "14. Agent assurance checklist",
+          "body": "Verify tool inventory and ownership, least-privilege identities, authorization at action time, approval for consequential changes, input/output validation, untrusted content handling, memory minimization, auditability, failure limits, rollback, and periodic access review. Record whether each control is implemented, designed but unverified, absent, or not applicable."
+        }
+      ],
+      "takeaways": [
+        "**Agent:** an AI-enabled system that can select tools or actions toward a goal. **Tool:** an integration that provides a capability. **Delegated permission:** access granted to a service to act within defined limits. **Approval gate:** a required human decision before an action proceeds. **Auditability:** ability to reconstruct who or what initiated an action and what happened."
+      ],
+      "safeActivity": "Use only instructor-provided synthetic data in an isolated training environment.",
+      "completionCriteria": "You can map an agent's tools and permissions, define approval boundaries, protect memory and logs, and design safe failure and revocation controls."
+    }
+  ]
+}

@@ -14,12 +14,12 @@ export default function ProgressPage() {
 
   useEffect(() => {
     if (!token) { setLoading(false); return; }
-    getProgress(token).then(setProgress).catch(reason => setError(reason instanceof Error ? reason.message : "Unable to load progress.")).finally(() => setLoading(false));
+    getProgress(token).then(setProgress).catch(reason => setError(reason instanceof Error ? reason.message : "Unable to read local progress.")).finally(() => setLoading(false));
   }, [token]);
 
   if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   return <main className="workspace">
-    <div className="page-heading"><div><div className="eyebrow">Learner analytics</div><h1>My progress</h1><p className="muted">Your completion data is saved to your EOSP learner account.</p></div><Link className="secondary-button" href="/modules">Continue learning</Link></div>
+    <div className="page-heading"><div><div className="eyebrow">Learner analytics</div><h1>My progress</h1><p className="muted">Your completion data is stored locally in this browser&apos;s demo workspace.</p></div><Link className="secondary-button" href="/modules">Continue learning</Link></div>
     {loading && <p className="muted">Loading progress…</p>}
     {error && <p className="form-error">{error}</p>}
     {progress && <>

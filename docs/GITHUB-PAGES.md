@@ -13,31 +13,22 @@ The site URL is:
 
 https://learning-no.github.io/CyberSec-Enterprise-Frontend/
 
-## What works on GitHub Pages
+## Standalone preview behavior
 
-The public landing page and statically generated curriculum pages can be
-served as static files. The application is configured with the repository
-base path so Next.js assets and internal links resolve beneath the project URL.
+The public landing page, full bundled 16-module curriculum, lesson reader,
+and browser-only workspace are designed to run as static files on GitHub Pages.
+The frontend does not connect to the backend during this phase.
 
-## Connect the backend
+Demo sign-in uses local identities documented in `docs/AUTHENTICATION.md`.
+Progress, bookmarks, practice quiz scores, assignment examples, review actions,
+and private notes stay in the current browser. They are not shared, backed up,
+or synchronized. The administrator and instructor screens are simulated
+interface previews, not real privileged operations.
 
-GitHub Pages cannot run the EOSP API or a Next.js server. Sign-in, account
-registration, learner progress, bookmarks, assessments, and other API-backed
-features require the backend to be deployed separately.
+## Future backend integration
 
-After the backend has a public HTTPS URL:
-
-1. Open the frontend repository **Settings → Secrets and variables → Actions → Variables**.
-2. Create a repository variable named `NEXT_PUBLIC_API_BASE_URL`.
-3. Set its value to the public API base URL ending in `/api/v1`, for example
-   `https://YOUR-API-HOST.example/api/v1`.
-4. Run the **Deploy EOSP to GitHub Pages** workflow again, or push a frontend
-   change to `main`.
-
-The Pages workflow reads this variable at build time. If it is not set, the
-public site shows a clear API-not-configured error for API-backed actions; it
-does not send production requests to localhost.
-
-On the backend, set `CORS_ORIGINS=https://learning-no.github.io`. CORS uses the
-browser origin only, not the repository path. Never put backend secrets in a
-frontend variable.
+The API remains in its own repository and is intentionally disconnected.
+When a hosted backend and database are ready, replace the local adapter in
+`src/lib/api.ts` with the approved server integration, implement production
+authentication and authorization, configure CORS, and perform end-to-end
+security testing. Do not set a production API URL during the standalone phase.

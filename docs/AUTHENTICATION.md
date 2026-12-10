@@ -1,19 +1,23 @@
-# Frontend authentication
+# Standalone demo access
 
-The sign-in and registration pages call the EOSP API:
+The current frontend does not call an authentication API. Sign-in and registration are local preview flows intended to make the static workspace navigable while the backend remains separate.
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
+## Demo identities
 
-The API returns a short-lived bearer token and a public user profile. The frontend keeps the token in React memory only; it does not write the token to local storage or session storage. This means a full browser refresh clears the in-memory session and the learner must sign in again.
+- `admin@eosp.local` opens simulated administrator navigation.
+- `instructor@eosp.local` opens simulated instructor navigation.
+- `learner@eosp.local` opens the learner workspace.
 
-## Configuration
+Any non-empty password is accepted for these demo identities. Do not use a real password. New profiles created through the registration page receive the learner role.
 
-Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_BASE_URL` to the API base URL.
+The current demo session is stored in browser local storage so a refresh does not immediately sign the user out. Sign out removes the demo session. Local demo role checks are only for interface preview and are not security controls.
 
-## Security notes
+## Local data and limitations
 
-- Public registration creates learner accounts only.
-- Role and account status must always be enforced by the backend.
-- The current in-memory token approach is a development foundation, not a complete production session design.
-- Before production, implement a secure HttpOnly cookie session with CSRF protection, session revocation, and appropriate HTTPS and origin settings.
+Progress, bookmarks, practice scores, assignments, review records, and account examples are stored in the browser. They are not synchronized to a server or other devices. The Settings page can reset local workspace data.
+
+Do not enter real personal information, secrets, credentials, customer data, or confidential records. A local practice quiz is not an official or secure assessment.
+
+## Future production requirements
+
+Before connecting the separate backend, implement and verify real identity verification, server-side authorization on every protected operation, secure HttpOnly-cookie sessions with CSRF protection, session revocation, account recovery, rate limits, audit controls, HTTPS, and end-to-end tests. Never rely on frontend role checks or local storage to protect resources.
