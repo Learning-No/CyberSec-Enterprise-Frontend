@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Activity, BookOpen, Bookmark, ClipboardCheck, Clock3, FileCheck2,
-  LayoutDashboard, Menu, PanelLeftClose, Shield, ShieldCheck, Users, X, FlaskConical, Briefcase, Folder, MessageCircle, Settings
+  LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Shield, ShieldCheck, Users, X, FlaskConical, Briefcase, Folder, MessageCircle, Settings
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
@@ -52,14 +52,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return <div className={`app-frame ${collapsed ? "sidebar-collapsed" : ""}`}>
     {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-    <aside className={`app-sidebar ${mobileOpen ? "mobile-visible" : ""}`} aria-label="Main navigation">
+    <aside id="main-navigation" className={`app-sidebar ${mobileOpen ? "mobile-visible" : ""}`} aria-label="Main navigation">
       <div className="sidebar-brand-row">
         <Link href="/dashboard" className="sidebar-brand" aria-label="EOSP home">
           <span className="brand-mark"><Shield size={19} strokeWidth={2.4} /></span>
           <span className="brand-word">EOS<span>P</span><small>SECURITY LEARNING</small></span>
         </Link>
         <button className="sidebar-icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button>
-        <button className="sidebar-icon-button desktop-collapse" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><PanelLeftClose size={18}/></button>
+        <button className="sidebar-icon-button desktop-collapse" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
       </div>
       <div className="sidebar-user">
         <div className="user-avatar">{user.full_name.trim().charAt(0).toUpperCase()}</div>
@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="app-main">
       <header className="app-topbar">
         <div className="topbar-left">
-          <button className="sidebar-icon-button mobile-menu-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20}/></button>
+          <button className="sidebar-icon-button mobile-menu-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-controls="main-navigation" aria-expanded={mobileOpen}><Menu size={20}/></button>
           <div><div className="topbar-kicker">ENTERPRISE OFFENSIVE SECURITY PROGRAM</div><div className="topbar-page-title">{pageTitle}</div></div>
         </div>
         <div className="topbar-right"><span className="secure-indicator"><span/> Secure workspace</span><span className="topbar-role">{user.role}</span><button className="topbar-signout" onClick={signOut}>Sign out</button></div>
