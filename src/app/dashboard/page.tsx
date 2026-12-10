@@ -8,7 +8,7 @@ export default function DashboardPage() {
   const { user, token, signOut } = useAuth();
   if (!user || !token) return <main className="auth-page"><section className="auth-panel"><div className="eyebrow">Learner workspace</div><h1>Sign in required.</h1><p className="auth-copy">Sign in to view your learner dashboard.</p><Link className="primary-button button-link" href="/login">Go to sign in</Link></section></main>;
   return <main className="workspace">
-    <div className="page-heading"><div><div className="eyebrow">Learner workspace · Curriculum v0.1.0</div><h1>Welcome, {user.full_name}.</h1><p className="muted">You are using a local <strong>{user.role}</strong> demo profile. Continue through the complete bundled EOSP curriculum.</p></div><button className="secondary-button" onClick={signOut}>Sign out</button></div>
+    <div className="page-heading"><div><div className="eyebrow">Learner workspace · Curriculum v0.2.0</div><h1>Welcome, {user.full_name}.</h1><p className="muted">You are using a local <strong>{user.role}</strong> demo profile. Continue through the complete bundled EOSP curriculum.</p></div><button className="secondary-button" onClick={signOut}>Sign out</button></div>
     <div className="stats-grid">
       <article className="stat-card"><span className="muted">Learning domains</span><strong>{domains.length.toString().padStart(2,"0")}</strong></article>
       <article className="stat-card"><span className="muted">Published modules</span><strong>{lessons.length.toString().padStart(2,"0")}</strong></article>
