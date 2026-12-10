@@ -21,7 +21,7 @@ export default function SettingsPage() {
       <div className="progress-list">
         <div className="progress-row"><div><strong>Email</strong><span className="muted">{user?.email}</span></div><span className="completion-pill">Local only</span></div>
         <div className="progress-row"><div><strong>Demo role</strong><span className="muted">{user?.role}</span></div><span className="completion-pill">Simulated</span></div>
-        <div className="progress-row"><div><strong>Data location</strong><span className="muted">This browser's local storage</span></div><span className="completion-pill">On device</span></div>
+        <div className="progress-row"><div><strong>Data location</strong><span className="muted">This browser&apos;s local storage</span></div><span className="completion-pill">On device</span></div>
       </div>
     </section>
     <section className="panel">
