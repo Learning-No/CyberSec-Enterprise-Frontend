@@ -1,101 +1,110 @@
 "use client";
 
 import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { addBookmark, completeModule, getAssessment, getModule, submitAssessment } from "@/lib/api";
-import type { Assessment, AssessmentResult, ModuleDetail } from "@/lib/types";
+import type { Assessment, AssessmentResult } from "@/lib/types";
+import { getLesson } from "@/content/curriculum";
 
 export default function ModuleLearningPage() {
   const params = useParams<{ moduleId: string }>();
   const moduleId = params.moduleId;
+  const lesson = getLesson(moduleId);
   const { user, token } = useAuth();
-  const [module, setModule] = useState<ModuleDetail | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AssessmentResult | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [completed, setCompleted] = useState(false);
+  const [progressUnavailable, setProgressUnavailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [bookmarking, setBookmarking] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!token) { setLoading(false); return; }
+    if (!token || !lesson) return;
     let active = true;
-    Promise.all([
-      getModule(token, moduleId),
-      getAssessment(token, moduleId).catch(() => null),
-    ]).then(([moduleData, assessmentData]) => {
-      if (!active) return;
-      setModule(moduleData);
-      setAssessment(assessmentData);
-    }).catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load this module."); })
-      .finally(() => { if (active) setLoading(false); });
+    getModule(token, moduleId).then(data => { if (active) setCompleted(data.is_completed); })
+      .catch(() => { if (active) setProgressUnavailable(true); });
+    getAssessment(token, moduleId).then(data => { if (active) setAssessment(data); })
+      .catch(() => { if (active) setAssessment(null); });
     return () => { active = false; };
-  }, [token, moduleId]);
+  }, [token, moduleId, lesson]);
 
   async function markComplete() {
     if (!token) return;
-    setBusy(true); setError("");
-    try { await completeModule(token, moduleId); const refreshed = await getModule(token, moduleId); setModule(refreshed); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save progress."); }
-    finally { setBusy(false); }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await completeModule(token, moduleId);
+      setCompleted(true);
+      setNotice("Lesson completion saved to your learner account.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to save progress.");
+    } finally { setBusy(false); }
   }
 
   async function saveBookmark(sectionTitle: string) {
     if (!token) return;
     setBookmarking(sectionTitle); setNotice(""); setError("");
-    try { await addBookmark(token, moduleId, sectionTitle); setNotice("Section saved to your bookmarks."); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save bookmark."); }
-    finally { setBookmarking(""); }
+    try {
+      await addBookmark(token, moduleId, sectionTitle);
+      setNotice("Section saved to your bookmarks.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to save bookmark.");
+    } finally { setBookmarking(""); }
   }
 
-  async function handleAssessment(event: React.FormEvent<HTMLFormElement>) {
+  async function handleAssessment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!token || !assessment) return;
     setBusy(true); setError(""); setResult(null);
     try {
       const scored = await submitAssessment(token, moduleId, answers);
       setResult(scored);
-      if (scored.passed) setModule(await getModule(token, moduleId));
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to submit assessment."); }
-    finally { setBusy(false); }
+      if (scored.passed) setCompleted(true);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to submit assessment.");
+    } finally { setBusy(false); }
   }
 
   if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
-  if (loading) return <main className="workspace"><p className="muted">Loading lesson…</p></main>;
-  if (error && !module) return <main className="workspace"><p className="form-error">{error}</p><Link className="text-link" href="/modules">Back to modules</Link></main>;
-  if (!module) return null;
+  if (!lesson) return <main className="workspace"><section className="panel"><h1>Lesson not found</h1><p className="muted">This lesson is not included in the current published curriculum.</p><Link className="text-link" href="/modules">Back to curriculum</Link></section></main>;
 
-  return <main className="workspace">
-    <div className="breadcrumbs"><Link href="/modules">Modules</Link><span>/</span><span>{module.title}</span></div>
-    <div className="page-heading"><div><div className="eyebrow">{module.domain.replace("-", " ")} · {module.level}</div><h1>{module.title}</h1><p className="muted">{module.summary}</p></div><span className={module.is_completed ? "completion-pill done" : "completion-pill"}>{module.is_completed ? "Completed" : "In progress"}</span></div>
-    <section className="panel">
-      <h2>Learning objectives</h2><ul className="objective-list">{module.objectives.map(item => <li key={item}>{item}</li>)}</ul>
-    </section>
-    {module.sections.map((section, index) => <section className="lesson-section" key={section.title}>
-      <div className="section-number">{String(index + 1).padStart(2, "0")}</div><div><div className="section-heading"><h2>{section.title}</h2><button className="secondary-button" disabled={bookmarking === section.title} onClick={() => saveBookmark(section.title)}>{bookmarking === section.title ? "Saving…" : "Save section"}</button></div><p>{section.body}</p></div>
+  const domainTitle = ({vapt:"VAPT",enterprise:"Enterprise Offensive Security","red-team":"Red Team Operations","ai-security":"AI & LLM Security"} as const)[lesson.domain];
+
+  return <main className="workspace lesson-reader">
+    <div className="breadcrumbs"><Link href="/modules">Curriculum</Link><span>/</span><span>{domainTitle}</span><span>/</span><span>{lesson.title}</span></div>
+    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {lesson.level} · Curriculum v0.1.0</div><h1>{lesson.title}</h1><p className="muted">{lesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
+    {progressUnavailable && <p className="note">Lesson content is available. Progress status is temporarily unavailable from the account service.</p>}
+    <section className="panel lesson-objectives"><div className="eyebrow">WHAT YOU WILL LEARN</div><h2>Learning objectives</h2><ul className="objective-list">{lesson.objectives.map(item => <li key={item}>{item}</li>)}</ul></section>
+    {lesson.sections.map((section,index) => <section className="lesson-section" key={section.title}>
+      <div className="section-number">{String(index+1).padStart(2,"0")}</div>
+      <div className="lesson-section-content"><div className="section-heading"><h2>{section.title}</h2><button className="secondary-button" disabled={bookmarking===section.title} onClick={()=>saveBookmark(section.title)}>{bookmarking===section.title?"Saving…":"Save section"}</button></div><p>{section.body}</p></div>
     </section>)}
     <section className="panel">
-      <h2>Key takeaways</h2><ul className="objective-list">{module.takeaways.map(item => <li key={item}>{item}</li>)}</ul>
-      <button className="primary-button button-link" onClick={markComplete} disabled={busy || module.is_completed}>{busy ? "Saving…" : module.is_completed ? "Module completed" : "Mark lesson complete"}</button>
+      <div className="eyebrow">REVIEW</div><h2>Key takeaways</h2><ul className="objective-list">{lesson.takeaways.map(item=><li key={item}>{item}</li>)}</ul>
+    </section>
+    <section className="panel lesson-activity">
+      <div className="eyebrow">SAFE LEARNING ACTIVITY</div><h2>Apply the concepts responsibly</h2><p>{lesson.safeActivity}</p>
+      <div className="lesson-callout"><strong>Completion criteria</strong><p>{lesson.completionCriteria}</p></div>
+      <button className="primary-button button-link" onClick={markComplete} disabled={busy||completed}>{busy?"Saving…":completed?"Lesson completed":"Mark lesson complete"}</button>
     </section>
     {assessment && <section className="panel assessment-panel">
-      <div className="eyebrow">Knowledge check · Pass mark {assessment.pass_mark}%</div><h2>{assessment.title}</h2>
+      <div className="eyebrow">KNOWLEDGE CHECK · PASS MARK {assessment.pass_mark}%</div><h2>{assessment.title}</h2>
+      <p className="muted">Choose one answer for each question. Your answers are graded by the server after submission.</p>
       <form className="assessment-form" onSubmit={handleAssessment}>
-        {assessment.questions.map((question, index) => <fieldset key={question.id}>
-          <legend>{index + 1}. {question.prompt}</legend>
-          {question.choices.map(choice => <label className="choice" key={choice}><input type="radio" name={question.id} value={choice} checked={answers[question.id] === choice} onChange={() => setAnswers(current => ({ ...current, [question.id]: choice }))} required />{choice}</label>)}
+        {assessment.questions.map((question,index)=><fieldset key={question.id}><legend>{index+1}. {question.prompt}</legend>
+          {question.choices.map(choice=><label className="choice" key={choice}><input type="radio" name={question.id} value={choice} checked={answers[question.id]===choice} onChange={()=>setAnswers(current=>({...current,[question.id]:choice}))} required/>{choice}</label>)}
         </fieldset>)}
-        <button className="primary-button" type="submit" disabled={busy || Object.keys(answers).length !== assessment.questions.length}>{busy ? "Submitting…" : "Submit knowledge check"}</button>
+        <button className="primary-button" type="submit" disabled={busy||Object.keys(answers).length!==assessment.questions.length}>{busy?"Submitting…":"Submit knowledge check"}</button>
       </form>
-      {result && <div className={result.passed ? "assessment-result success" : "assessment-result"}><h3>{result.passed ? "Assessment passed" : "Keep learning and try again"}</h3><p>Your score: <strong>{result.score}%</strong> ({result.correct_answers}/{result.total_questions})</p>{result.feedback.map(item => <p className="muted" key={item.question_id}>{item.question_id.toUpperCase()}: {item.explanation}</p>)}</div>}
+      {result&&<div className={result.passed?"assessment-result success":"assessment-result"}><h3>{result.passed?"Assessment passed":"Review the lesson and try again"}</h3><p>Your score: <strong>{result.score}%</strong> ({result.correct_answers}/{result.total_questions})</p>{result.feedback.map(item=><p className="muted" key={item.question_id}>{item.question_id.toUpperCase()}: {item.explanation}</p>)}</div>}
     </section>}
-    {!assessment && <p className="note">A knowledge check for this module is being prepared. You can still complete the lesson and track your progress.</p>}
-    {error && <p className="form-error" role="alert">{error}</p>}
-    {notice && <p className="note" role="status">{notice}</p>}
-    <div className="page-footer"><Link className="text-link" href="/modules">← Back to all modules</Link><Link className="text-link" href="/progress">View my progress →</Link></div>
+    {!assessment&&<p className="note">The knowledge check is not available from the assessment service right now. You can still study the lesson content.</p>}
+    {error&&<p className="form-error" role="alert">{error}</p>}
+    {notice&&<p className="note" role="status">{notice}</p>}
+    <div className="page-footer"><Link className="text-link" href="/modules">← All modules</Link><Link className="text-link" href="/progress">View my progress →</Link></div>
   </main>;
 }
