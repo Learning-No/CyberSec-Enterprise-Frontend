@@ -27,7 +27,6 @@ export const completeModule = (token: string, id: string) => apiRequest<{ module
 export const getAssessment = (token: string, id: string) => apiRequest<Assessment>(`/modules/${encodeURIComponent(id)}/assessment`, token);
 export const submitAssessment = (token: string, id: string, answers: Record<string, string>) => apiRequest<AssessmentResult>(`/modules/${encodeURIComponent(id)}/assessment/submit`, token, { method: "POST", body: JSON.stringify({ answers }) });
 
-import type { AssignmentSubmission, Bookmark, LearningHistoryItem } from "./types";
 
 export const getBookmarks = (token: string) => apiRequest<Bookmark[]>("/bookmarks/me", token);
 export const addBookmark = (token: string, module_id: string, section_title: string) =>
