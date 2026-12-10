@@ -5,6 +5,7 @@ const repositoryName = "CyberSec-Enterprise-Frontend";
 
 const nextConfig: NextConfig = {
   output: "export",
+  trailingSlash: true,
   ...(isGitHubPages ? {
     basePath: `/${repositoryName}`,
     assetPrefix: `/${repositoryName}/`,
