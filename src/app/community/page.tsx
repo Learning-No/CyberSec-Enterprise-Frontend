@@ -1,6 +1,14 @@
-import { WorkspacePage } from "@/components/workspace-page";
-export default function CommunityPage() { return <WorkspacePage eyebrow="LEARNING TOGETHER" title="Community" description="A future space for structured discussion, peer learning and instructor guidance." notice="Community discussions are not enabled yet. This page is an interface placeholder; no posts or messages are being submitted." items={[
-{title:"Study discussions",description:"Discuss curriculum concepts and share learning notes.",status:"Planned"},
-{title:"Project showcases",description:"Present authorized projects and explain their defensive or educational value.",status:"Planned"},
-{title:"Instructor announcements",description:"Receive course updates, review guidance and learning milestones.",status:"Planned"}
-]}/>; }
+import { LocalCollectionPage } from "@/components/local-collection-page";
+
+export default function CommunityPage() {
+  return <LocalCollectionPage
+    eyebrow="LEARNING TOGETHER"
+    title="Community"
+    description="Prepare study questions and discussion drafts for a future shared learning space."
+    storageKey="community-drafts"
+    formTitle="Create a discussion draft"
+    formBody="Your question or learning note"
+    placeholder="Write a respectful question, concept summary, or peer-learning prompt. Keep it general and do not include personal details or sensitive system information."
+    privacyNote="Community is not connected to other learners yet. You can create, edit, search, and delete private discussion drafts in this browser; nothing is posted or shared."
+  />;
+}
