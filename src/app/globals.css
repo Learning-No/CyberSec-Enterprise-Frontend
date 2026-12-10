@@ -331,3 +331,26 @@ button, input, select, textarea { font: inherit; }
 .feature-card p { color:#aebed2; font-size:13px; line-height:1.75; }
 .feature-card small { display:block; margin-top:14px; line-height:1.5; }
 @media (max-width:700px) { .feature-card-grid { grid-template-columns:1fr; } .feature-card { min-height:unset; } }
+
+
+/* Canonical EOSP lesson reader */
+.lesson-reader .page-heading { align-items:flex-start; }
+.lesson-reader .page-heading > div { max-width:860px; }
+.lesson-reader .page-heading h1 { max-width:780px; }
+.lesson-objectives { margin:22px 0 26px; }
+.lesson-objectives h2,.lesson-activity h2 { margin-top:8px; }
+.lesson-section { display:grid; grid-template-columns:42px minmax(0,1fr); gap:18px; padding:24px 0; border-bottom:1px solid var(--border); }
+.lesson-section-content { min-width:0; }
+.lesson-section-content > p { max-width:850px; color:var(--muted); line-height:1.85; font-size:14px; }
+.lesson-section .section-heading { align-items:center; }
+.lesson-section .section-heading h2 { margin:0; }
+.lesson-callout { margin:20px 0; padding:16px 18px; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:12px; background:rgba(59,130,246,.07); }
+.lesson-callout p { margin:8px 0 0; color:var(--muted); line-height:1.75; }
+.lesson-activity > p { color:var(--muted); line-height:1.8; max-width:900px; }
+.lesson-reader .assessment-panel { margin-top:24px; }
+.lesson-reader .page-footer { margin-top:28px; }
+@media (max-width:700px) {
+  .lesson-section { grid-template-columns:30px minmax(0,1fr); gap:12px; }
+  .lesson-section .section-heading { align-items:flex-start; flex-direction:column; }
+  .lesson-section .section-heading h2 { font-size:18px; }
+}
