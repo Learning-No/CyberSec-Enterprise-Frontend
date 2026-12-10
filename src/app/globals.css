@@ -209,13 +209,13 @@ button, input, select, textarea { font: inherit; }
 .app-content .breadcrumbs a { color:#83b7ff; }
 .app-content .admin-table th { color:#91a8c4; }
 .app-content .admin-table td { border-color:#293b53; }
-.sidebar-collapsed { grid-template-columns:78px minmax(0,1fr); }
-.sidebar-collapsed .app-sidebar { width:78px; padding-inline:10px; }
+.sidebar-collapsed { grid-template-columns:88px minmax(0,1fr); }
+.sidebar-collapsed .app-sidebar { width:88px; padding-inline:8px; }
 .sidebar-collapsed .brand-word,.sidebar-collapsed .sidebar-user-copy,.sidebar-collapsed .nav-group-label,.sidebar-collapsed .sidebar-link span,.sidebar-collapsed .sidebar-safety span,.sidebar-collapsed .sidebar-home-link { display:none; }
-.sidebar-collapsed .sidebar-brand-row { justify-content:center; padding-inline:0; }
+.sidebar-collapsed .sidebar-brand-row { justify-content:space-between; gap:4px; padding-inline:0; }
 .sidebar-collapsed .sidebar-user { justify-content:center; padding-inline:0; }
 .sidebar-collapsed .sidebar-link { justify-content:center; padding-inline:0; }
-.sidebar-collapsed .desktop-collapse { display:none; }
+.sidebar-collapsed .sidebar-brand { flex:0 0 auto; }\n.sidebar-collapsed .brand-mark { width:32px; height:32px; }\n.sidebar-collapsed .desktop-collapse { display:grid; width:30px; height:30px; flex:none; }
 .public-shell { min-height:100vh; overflow:hidden; background:radial-gradient(ellipse at 75% 8%,#12305a 0,transparent 36%),#080d16; }
 .public-nav { max-width:1320px; margin:auto; min-height:82px; padding:0 32px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #24364d; }
 .public-brand { display:flex; align-items:center; gap:12px; color:#f4f8ff; font-weight:850; font-size:20px; letter-spacing:.06em; }
@@ -264,7 +264,7 @@ button, input, select, textarea { font: inherit; }
   .mobile-close,.mobile-menu-button { display:grid; }
   .desktop-collapse { display:none; }
   .sidebar-collapsed .brand-word,.sidebar-collapsed .sidebar-user-copy,.sidebar-collapsed .nav-group-label,.sidebar-collapsed .sidebar-link span,.sidebar-collapsed .sidebar-safety span,.sidebar-collapsed .sidebar-home-link { display:initial; }
-  .sidebar-collapsed .sidebar-brand-row { justify-content:space-between; }
+  .sidebar-collapsed .sidebar-brand-row { justify-content:space-between; }\n  .sidebar-collapsed .desktop-collapse { display:none; }
   .sidebar-collapsed .sidebar-user { justify-content:flex-start; }
   .sidebar-collapsed .sidebar-link { justify-content:flex-start; padding-inline:11px; }
   .app-topbar { min-height:66px; padding:10px 16px; }
