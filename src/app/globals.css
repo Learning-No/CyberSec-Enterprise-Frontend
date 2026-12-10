@@ -96,3 +96,27 @@ h2, h3 { font-family:"Space Grotesk",sans-serif; }
 .assignment-response { white-space:pre-wrap; overflow-wrap:anywhere; color:#d4dbe5; line-height:1.75; background:#090c12; border:1px solid var(--line); padding:16px; border-radius:10px; }
 .lesson-section .section-heading { align-items:center; }
 .lesson-section .section-heading h2 { margin:0; }
+
+.admin-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:24px 0; }
+.admin-metrics .stat-card { min-width:0; }
+.admin-metrics small { color:var(--muted); }
+.admin-panel { overflow:hidden; }
+.admin-table-wrap { width:100%; overflow-x:auto; }
+.admin-table { width:100%; border-collapse:collapse; min-width:720px; text-align:left; }
+.admin-table th, .admin-table td { padding:14px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.admin-table th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+.admin-table td:first-child { min-width:240px; }
+.admin-table td:first-child strong, .admin-table td:first-child span, .admin-table td:first-child small { display:block; overflow-wrap:anywhere; }
+.admin-table td:first-child span { color:var(--muted); font-size:13px; margin-top:3px; }
+.admin-table td:first-child small { color:#788496; font-size:10px; margin-top:4px; }
+.admin-table select { background:#090c12; border:1px solid #343d4b; border-radius:8px; color:var(--text); padding:9px; }
+.compact-button { padding:9px 12px; font-size:12px; white-space:nowrap; }
+.release-card { border-top:1px solid var(--line); padding:22px 0; }
+.release-card h3 { margin:0; font-size:19px; }
+.release-card > p { color:#c6ced9; line-height:1.7; white-space:pre-wrap; }
+.release-card > small { display:block; overflow-wrap:anywhere; }
+.audit-row { justify-content:flex-start; }
+.audit-row > div { min-width:0; width:100%; }
+.audit-row code { display:block; max-width:100%; overflow-wrap:anywhere; white-space:pre-wrap; color:#aab5c4; background:#090c12; padding:8px; border-radius:8px; font-size:11px; }
+@media (max-width:800px) { .admin-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:520px) { .admin-metrics { grid-template-columns:1fr; } .admin-table { min-width:660px; } }
