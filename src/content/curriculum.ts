@@ -183,7 +183,7 @@ sections:[
 {title:"Monitoring and recovery",body:"Log tool calls and approvals, provide revocation controls, set usage limits, and test safe failure and recovery behavior."}
 ],takeaways:["Treat tools as privileged integrations.","Use least privilege and approval gates.","Log actions and provide revocation."]
 }
-] satisfies CurriculumLesson[]).map(lesson => ({
+] satisfies Omit<CurriculumLesson, "safeActivity" | "completionCriteria">[]).map(lesson => ({
   ...lesson,
   safeActivity: "Use an instructor-provided sandbox, a deliberately designed local training application, or approved documentation. Keep all practice within written authorization and avoid real credentials or personal data. Record observations and remediation recommendations rather than attempting actions against public or third-party systems.",
   completionCriteria: "Explain the objectives in your own words, identify the relevant defensive controls, and write a concise evidence-based summary with practical recommendations."
