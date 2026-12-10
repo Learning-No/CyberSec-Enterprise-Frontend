@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Activity, BookOpen, Bookmark, ClipboardCheck, Clock3, FileCheck2,
-  LayoutDashboard, Menu, PanelLeftClose, Shield, ShieldCheck, Users, X, FlaskConical, Briefcase, Folder, BookOpen as BookIcon, MessageCircle, Settings
+  LayoutDashboard, Menu, PanelLeftClose, Shield, ShieldCheck, Users, X, FlaskConical, Briefcase, Folder, MessageCircle, Settings
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
       { label: "Learning modules", href: "/modules", icon: BookOpen },
       { label: "Security labs", href: "/labs", icon: FlaskConical },
-      { label: "Resources", href: "/resources", icon: BookIcon },
+      { label: "Resources", href: "/resources", icon: BookOpen },
       { label: "Portfolio", href: "/portfolio", icon: Folder },
       { label: "Career development", href: "/career", icon: Briefcase },
       { label: "Community", href: "/community", icon: MessageCircle },
