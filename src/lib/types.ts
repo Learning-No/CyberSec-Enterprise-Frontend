@@ -48,3 +48,8 @@ export type LearningHistoryItem = {
   module_id: string; is_completed: boolean; assessment_score: number | null;
   updated_at: string; completed_at: string | null;
 };
+
+export type AdminUser = { id: string; email: string; full_name: string; role: "learner" | "instructor" | "admin"; is_active: boolean };
+export type AdminOverview = { total_users: number; active_users: number; learner_count: number; instructor_count: number; admin_count: number; pending_content_reviews: number; pending_assignment_reviews: number };
+export type ContentRelease = { id: string; module_id: string; title: string; version: string; change_notes: string; status: "pending" | "approved" | "changes_requested" | "rejected"; submitted_by: string; reviewed_by: string | null; reviewer_notes: string | null; created_at: string; reviewed_at: string | null };
+export type AuditLog = { id: string; actor_id: string | null; action: string; target_type: string; target_id: string; details: Record<string, unknown>; created_at: string };
