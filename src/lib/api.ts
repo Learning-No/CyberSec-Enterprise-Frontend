@@ -52,3 +52,6 @@ export const getContentReleases = (token: string, state = "pending") =>
 export const reviewContentRelease = (token: string, id: string, status: "approved" | "changes_requested" | "rejected", reviewer_notes: string) =>
   apiRequest<ContentRelease>(`/admin/content-releases/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify({ status, reviewer_notes }) });
 export const getAuditLogs = (token: string) => apiRequest<AuditLog[]>("/admin/audit-logs?offset=0&limit=100", token);
+
+export const submitContentProposal = (token: string, payload: { module_id: string; title: string; version: string; change_notes: string }) =>
+  apiRequest<ContentRelease>("/admin/content-releases", token, { method: "POST", body: JSON.stringify(payload) });
