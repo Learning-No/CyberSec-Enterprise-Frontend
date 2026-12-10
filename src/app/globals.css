@@ -88,3 +88,11 @@ h2, h3 { font-family:"Space Grotesk",sans-serif; }
 .page-footer { display:flex; justify-content:space-between; margin-top:34px; gap:20px; }
 @media (max-width:700px) { .page-heading { align-items:flex-start; flex-direction:column; } .stats-grid { grid-template-columns:1fr; } .domain-grid, .module-grid { grid-template-columns:1fr; } .workspace { padding:36px 18px 64px; } .lesson-section { grid-template-columns:34px 1fr; } .progress-row { align-items:flex-start; } }
 @media (max-width:560px) { .topbar { align-items:flex-start; gap:14px; flex-direction:column; } .nav-actions { width:100%; } .page-footer { flex-direction:column; } }
+
+.auth-form select, .auth-form textarea, .review-label select, .review-label textarea { width:100%; background:#090c12; border:1px solid #343d4b; border-radius:9px; color:var(--text); padding:13px 14px; outline:none; }
+.auth-form textarea, .review-label textarea { resize:vertical; line-height:1.6; }
+.auth-form select:focus, .auth-form textarea:focus, .review-label select:focus, .review-label textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px #e34b5725; }
+.review-label { display:grid; gap:8px; color:#dce1e9; margin:16px 0; font-size:14px; }
+.assignment-response { white-space:pre-wrap; overflow-wrap:anywhere; color:#d4dbe5; line-height:1.75; background:#090c12; border:1px solid var(--line); padding:16px; border-radius:10px; }
+.lesson-section .section-heading { align-items:center; }
+.lesson-section .section-heading h2 { margin:0; }
