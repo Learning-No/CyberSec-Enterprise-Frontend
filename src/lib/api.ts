@@ -1,4 +1,4 @@
-import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary } from "./types";
+import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary, AssignmentSubmission, Bookmark, LearningHistoryItem } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
