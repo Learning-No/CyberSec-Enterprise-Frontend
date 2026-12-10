@@ -1,65 +1,56 @@
+import { lessons } from "@/content/curriculum";
 import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary, AssignmentSubmission, Bookmark, LearningHistoryItem, AdminUser, AdminOverview, ContentRelease, AuditLog } from "./types";
 
-const configuredApiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-const API_BASE = configuredApiBase
-  ? configuredApiBase.replace(/\/+$/, "")
-  : process.env.NODE_ENV === "development"
-    ? "http://localhost:8000/api/v1"
-    : "";
-
-export async function apiRequest<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
-  if (!API_BASE) {
-    throw new Error("The EOSP API is not configured for this deployment. Please try again after the API service is connected.");
-  }
-
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    cache: "no-store",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...init.headers,
-    },
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail = typeof body.detail === "string" ? body.detail : "The request could not be completed.";
-    throw new Error(detail);
-  }
-  return body as T;
-}
-
-export const getModules = (token: string) => apiRequest<ModuleSummary[]>("/modules", token);
-export const getModule = (token: string, id: string) => apiRequest<ModuleDetail>(`/modules/${encodeURIComponent(id)}`, token);
-export const getProgress = (token: string) => apiRequest<ProgressSummary>("/progress/me", token);
-export const completeModule = (token: string, id: string) => apiRequest<{ module_id: string; is_completed: boolean; message: string }>(`/modules/${encodeURIComponent(id)}/complete`, token, { method: "POST" });
-export const getAssessment = (token: string, id: string) => apiRequest<Assessment>(`/modules/${encodeURIComponent(id)}/assessment`, token);
-export const submitAssessment = (token: string, id: string, answers: Record<string, string>) => apiRequest<AssessmentResult>(`/modules/${encodeURIComponent(id)}/assessment/submit`, token, { method: "POST", body: JSON.stringify({ answers }) });
-
-export const getBookmarks = (token: string) => apiRequest<Bookmark[]>("/bookmarks/me", token);
-export const addBookmark = (token: string, module_id: string, section_title: string) =>
-  apiRequest<Bookmark>("/bookmarks/me", token, { method: "POST", body: JSON.stringify({ module_id, section_title }) });
-export const deleteBookmark = (token: string, id: string) =>
-  apiRequest<void>(`/bookmarks/${encodeURIComponent(id)}`, token, { method: "DELETE" });
-export const submitAssignment = (token: string, payload: { module_id: string; title: string; response_text: string }) =>
-  apiRequest<AssignmentSubmission>("/assignments", token, { method: "POST", body: JSON.stringify(payload) });
-export const getMyAssignments = (token: string) => apiRequest<AssignmentSubmission[]>("/assignments/me", token);
-export const getInstructorAssignments = (token: string) => apiRequest<AssignmentSubmission[]>("/instructor/assignments", token);
-export const reviewAssignment = (token: string, id: string, payload: { status: "reviewed" | "revision_requested"; feedback: string }) =>
-  apiRequest<AssignmentSubmission>(`/instructor/assignments/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify(payload) });
-export const getLearningHistory = (token: string) => apiRequest<LearningHistoryItem[]>("/history/me", token);
-
-export const getAdminOverview = (token: string) => apiRequest<AdminOverview>("/admin/overview", token);
-export const getAdminUsers = (token: string) => apiRequest<AdminUser[]>("/users/?offset=0&limit=100", token);
-export const updateAdminUserRole = (token: string, id: string, role: AdminUser["role"]) =>
-  apiRequest<AdminUser>(`/users/${encodeURIComponent(id)}/role`, token, { method: "PATCH", body: JSON.stringify({ role }) });
-export const updateAdminUserStatus = (token: string, id: string, is_active: boolean) =>
-  apiRequest<AdminUser>(`/users/${encodeURIComponent(id)}/status`, token, { method: "PATCH", body: JSON.stringify({ is_active }) });
-export const getContentReleases = (token: string, state = "pending") =>
-  apiRequest<ContentRelease[]>(`/admin/content-releases?state=${encodeURIComponent(state)}&offset=0&limit=100`, token);
-export const reviewContentRelease = (token: string, id: string, status: "approved" | "changes_requested" | "rejected", reviewer_notes: string) =>
-  apiRequest<ContentRelease>(`/admin/content-releases/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify({ status, reviewer_notes }) });
-export const getAuditLogs = (token: string) => apiRequest<AuditLog[]>("/admin/audit-logs?offset=0&limit=100", token);
-
-export const submitContentProposal = (token: string, payload: { module_id: string; title: string; version: string; change_notes: string }) =>
-  apiRequest<ContentRelease>("/admin/content-releases", token, { method: "POST", body: JSON.stringify(payload) });
+type State = { completed:string[]; scores:Record<string,number>; bookmarks:Bookmark[]; assignments:AssignmentSubmission[]; users:AdminUser[]; releases:ContentRelease[]; logs:AuditLog[] };
+const KEY="eosp-standalone-workspace-v1";
+const stamp=()=>new Date().toISOString();
+const id=()=>`local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+const empty=():State=>({completed:[],scores:{},bookmarks:[],assignments:[],users:[],releases:[],logs:[]});
+function read():State { if(typeof window==="undefined") return empty(); try { return {...empty(),...(JSON.parse(localStorage.getItem(KEY)||"{}") as Partial<State>)}; } catch { return empty(); } }
+function write(s:State){ if(typeof window!=="undefined") localStorage.setItem(KEY,JSON.stringify(s)); }
+function log(s:State,action:string,target_type:string,target_id:string,details:Record<string,unknown>={}){s.logs.unshift({id:id(),actor_id:"local-demo",action,target_type,target_id,details,created_at:stamp()});s.logs=s.logs.slice(0,100);}
+function lesson(id:string){const item=lessons.find(x=>x.id===id);if(!item)throw new Error("Module not found in the published curriculum.");return item;}
+function summary(id:string,s=read()):ModuleSummary {const x=lesson(id);return {id:x.id,domain:x.domain,title:x.title,level:x.level,objectives:x.objectives,is_completed:s.completed.includes(id),assessment_score:s.scores[id]??null};}
+const quiz:Record<string,{q:string;choices:string[];a:number;why:string}[]> = {
+vapt:[
+{q:"What must be confirmed before an assessment begins?",choices:["Written authorization and scope","Only a public address","A preferred tool","A verbal assumption"],a:0,why:"Written authorization defines permitted assets, methods, timing, contacts, and stop conditions."},
+{q:"What does authorization decide?",choices:["Whether a password is long","What an identity may access or do","Whether traffic is encrypted","Which browser is installed"],a:1,why:"Authorization evaluates permissions for a resource or action."},
+{q:"What makes a security finding useful?",choices:["A dramatic title","Tools used only","Evidence, impact, and practical remediation","An unsupported severity"],a:2,why:"A useful finding connects evidence to impact and a verifiable fix."}],
+enterprise:[
+{q:"What is the purpose of least privilege?",choices:["Give everyone admin rights","Grant only access needed for a task","Disable auditing","Share accounts"],a:1,why:"Least privilege reduces unnecessary access and limits mistakes."},
+{q:"Why compare a host with an approved baseline?",choices:["Identify configuration drift","Remove ownership records","Avoid patching","Bypass change control"],a:0,why:"A baseline defines expected configuration and approved exceptions."},
+{q:"How should an unfamiliar security event be handled?",choices:["Assume malicious intent","Delete it","Correlate context and preserve relevant evidence","Publish raw records"],a:2,why:"Events are observations; context is needed before conclusions."}],
+"red-team":[
+{q:"What is the first governance requirement for a simulation?",choices:["Written approved scope","Unannounced public target","Shared admin password","High-volume test"],a:0,why:"Exercises need accountable approval, boundaries, contacts, and stop conditions."},
+{q:"What if an exercise reaches an out-of-scope asset?",choices:["Continue","Stop and notify the designated contact","Expand scope silently","Delete logs"],a:1,why:"Unexpected scope expansion is a stop condition."},
+{q:"Which is a useful exercise measure?",choices:["Systems disrupted","Quality of defensive triage","Data collected","Tools used"],a:1,why:"Governed exercises evaluate agreed defensive objectives."}],
+"ai-security":[
+{q:"How should retrieved documents be treated by an LLM application?",choices:["Trusted system instructions","Untrusted data subject to access controls","Proof of identity","Executable code"],a:1,why:"Retrieved text may be inaccurate or manipulative and must not override policy."},
+{q:"Where should retrieval authorization be enforced?",choices:["Only in a prompt","Before documents enter model context","After a complaint","Only in the browser"],a:1,why:"The retrieval service must enforce permissions before context assembly."},
+{q:"What should precede a consequential model-triggered action?",choices:["Automatic execution","Deterministic validation, authorization, and approval","Trusting model confidence","Skipping audit logs"],a:1,why:"Models do not replace application authorization or accountable approval."}]
+};
+function questions(mid:string){return quiz[lesson(mid).domain];}
+function seed(s:State){for(const u of [{id:"demo-admin",email:"admin@eosp.local",full_name:"EOSP Demo Administrator",role:"admin" as const,is_active:true},{id:"demo-instructor",email:"instructor@eosp.local",full_name:"EOSP Demo Instructor",role:"instructor" as const,is_active:true},{id:"demo-learner",email:"learner@eosp.local",full_name:"EOSP Demo Learner",role:"learner" as const,is_active:true}])if(!s.users.some(x=>x.email===u.email))s.users.push(u);}
+export async function getModules(_t:string):Promise<ModuleSummary[]>{const s=read();return lessons.map(x=>summary(x.id,s));}
+export async function getModule(_t:string,mid:string):Promise<ModuleDetail>{const x=lesson(mid);return {...summary(mid),summary:x.summary,sections:x.sections,takeaways:x.takeaways};}
+export async function getProgress(_t:string):Promise<ProgressSummary>{const s=read();const items=lessons.map(x=>({module_id:x.id,is_completed:s.completed.includes(x.id),assessment_score:s.scores[x.id]??null,completed_at:s.completed.includes(x.id)?stamp():null}));const done=items.filter(x=>x.is_completed).length;return {total_modules:items.length,completed_modules:done,completion_percent:Math.round(done/items.length*100),items};}
+export async function completeModule(_t:string,mid:string){lesson(mid);const s=read();if(!s.completed.includes(mid))s.completed.push(mid);log(s,"module.completed","module",mid);write(s);return {module_id:mid,is_completed:true,message:"Saved locally in this browser."};}
+export async function getAssessment(_t:string,mid:string):Promise<Assessment>{lesson(mid);return {module_id:mid,title:lesson(mid).title+" · Practice knowledge check",pass_mark:70,questions:questions(mid).map((q,i)=>({id:"q"+(i+1),prompt:q.q,choices:q.choices}))};}
+export async function submitAssessment(_t:string,mid:string,answers:Record<string,string>):Promise<AssessmentResult>{const bank=questions(mid);const correct=bank.filter((q,i)=>answers["q"+(i+1)]===q.choices[q.a]).length;const score=Math.round(correct/bank.length*100);const s=read();s.scores[mid]=score;if(score>=70&&!s.completed.includes(mid))s.completed.push(mid);log(s,"assessment.submitted","module",mid,{score});write(s);return {module_id:mid,score,passed:score>=70,pass_mark:70,correct_answers:correct,total_questions:bank.length,feedback:bank.map((q,i)=>({question_id:"q"+(i+1),explanation:q.why}))};}
+export async function getBookmarks(_t:string){return read().bookmarks;}
+export async function addBookmark(_t:string,module_id:string,section_title:string):Promise<Bookmark>{lesson(module_id);const s=read();let b=s.bookmarks.find(x=>x.module_id===module_id&&x.section_title===section_title);if(b)return b;b={id:id(),module_id,section_title,created_at:stamp()};s.bookmarks.unshift(b);log(s,"bookmark.created","bookmark",b.id);write(s);return b;}
+export async function deleteBookmark(_t:string,bid:string){const s=read();s.bookmarks=s.bookmarks.filter(x=>x.id!==bid);log(s,"bookmark.deleted","bookmark",bid);write(s);}
+export async function submitAssignment(_t:string,p:{module_id:string;title:string;response_text:string}):Promise<AssignmentSubmission>{lesson(p.module_id);const s=read();const a:AssignmentSubmission={id:id(),user_id:"local-demo-user",module_id:p.module_id,title:p.title,response_text:p.response_text,status:"submitted",feedback:null,reviewed_by:null,created_at:stamp(),reviewed_at:null};s.assignments.unshift(a);log(s,"assignment.submitted","assignment",a.id);write(s);return a;}
+export async function getMyAssignments(_t:string){return read().assignments;}
+export async function getInstructorAssignments(_t:string){return read().assignments;}
+export async function reviewAssignment(_t:string,aid:string,p:{status:"reviewed"|"revision_requested";feedback:string}){const s=read();const a=s.assignments.find(x=>x.id===aid);if(!a)throw new Error("Assignment not found.");a.status=p.status;a.feedback=p.feedback;a.reviewed_by="local-demo-instructor";a.reviewed_at=stamp();log(s,"assignment.reviewed","assignment",aid,{status:p.status});write(s);return a;}
+export async function getLearningHistory(_t:string):Promise<LearningHistoryItem[]>{const s=read();return lessons.filter(x=>s.completed.includes(x.id)||s.scores[x.id]!==undefined).map(x=>({module_id:x.id,is_completed:s.completed.includes(x.id),assessment_score:s.scores[x.id]??null,updated_at:stamp(),completed_at:s.completed.includes(x.id)?stamp():null}));}
+export async function getAdminOverview(_t:string):Promise<AdminOverview>{const s=read();seed(s);write(s);return {total_users:s.users.length,active_users:s.users.filter(x=>x.is_active).length,learner_count:s.users.filter(x=>x.role==="learner").length,instructor_count:s.users.filter(x=>x.role==="instructor").length,admin_count:s.users.filter(x=>x.role==="admin").length,pending_content_reviews:s.releases.filter(x=>x.status==="pending").length,pending_assignment_reviews:s.assignments.filter(x=>x.status==="submitted").length};}
+export async function getAdminUsers(_t:string){const s=read();seed(s);write(s);return s.users;}
+export async function updateAdminUserRole(_t:string,uid:string,role:AdminUser["role"]){const s=read();const u=s.users.find(x=>x.id===uid);if(!u)throw new Error("Account not found.");u.role=role;log(s,"user.role_updated","user",uid,{role});write(s);return u;}
+export async function updateAdminUserStatus(_t:string,uid:string,is_active:boolean){const s=read();const u=s.users.find(x=>x.id===uid);if(!u)throw new Error("Account not found.");u.is_active=is_active;log(s,"user.status_updated","user",uid,{is_active});write(s);return u;}
+export async function getContentReleases(_t:string,state="pending"){return read().releases.filter(x=>state==="all"||x.status===state);}
+export async function reviewContentRelease(_t:string,rid:string,status:"approved"|"changes_requested"|"rejected",reviewer_notes:string){const s=read();const r=s.releases.find(x=>x.id===rid);if(!r)throw new Error("Proposal not found.");r.status=status;r.reviewer_notes=reviewer_notes;r.reviewed_by="local-demo-admin";r.reviewed_at=stamp();log(s,"content.proposal_reviewed","content_release",rid,{status});write(s);return r;}
+export async function getAuditLogs(_t:string){return read().logs;}
+export async function submitContentProposal(_t:string,p:{module_id:string;title:string;version:string;change_notes:string}):Promise<ContentRelease>{lesson(p.module_id);const s=read();const r:ContentRelease={id:id(),module_id:p.module_id,title:p.title,version:p.version,change_notes:p.change_notes,status:"pending",submitted_by:"local-demo-instructor",reviewed_by:null,reviewer_notes:null,created_at:stamp(),reviewed_at:null};s.releases.unshift(r);log(s,"content.proposal_submitted","content_release",r.id);write(s);return r;}
+export async function apiRequest<T>(_path:string,_token:string,_init:RequestInit={}):Promise<T>{throw new Error("Standalone demo mode is active. No backend requests are sent.");}
