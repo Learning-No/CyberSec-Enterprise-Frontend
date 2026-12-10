@@ -29,7 +29,7 @@ function createSession(email: string, fullName?: string): { token: string; user:
   const normalized = email.trim().toLowerCase();
   return {
     token: "eosp-local-demo-session",
-    user: { id: `local-${normalized}`, email: normalized, full_name: fullName?.trim() || nameFor(normalized), role: roleFor(normalized), is_active: true }
+    user: { id: normalized === "admin@eosp.local" ? "demo-admin" : normalized === "instructor@eosp.local" ? "demo-instructor" : normalized === "learner@eosp.local" ? "demo-learner" : `local-${normalized}`, email: normalized, full_name: fullName?.trim() || nameFor(normalized), role: roleFor(normalized), is_active: true }
   };
 }
 
