@@ -1,6 +1,14 @@
-import { WorkspacePage } from "@/components/workspace-page";
-export default function PortfolioPage() { return <WorkspacePage eyebrow="PROFESSIONAL DEVELOPMENT" title="My portfolio" description="Organize evidence of learning, project summaries and responsible security work." items={[
-{title:"Learning evidence",description:"Collect completed modules, assessment outcomes and concise reflections.",status:"Coming soon"},
-{title:"Project summaries",description:"Document the goal, scope, approach, defensive value and lessons from projects you are authorized to perform.",status:"Planning"},
-{title:"Responsible disclosure record",description:"Keep a private record of approved scope, communication and remediation outcomes.",status:"Planning"}
-]}/>; }
+import { LocalCollectionPage } from "@/components/local-collection-page";
+
+export default function PortfolioPage() {
+  return <LocalCollectionPage
+    eyebrow="PROFESSIONAL DEVELOPMENT"
+    title="My portfolio"
+    description="Build a private record of learning evidence and authorized project summaries."
+    storageKey="portfolio"
+    formTitle="Add portfolio evidence"
+    formBody="Project summary and evidence"
+    placeholder="Describe the goal, approved scope, your contribution, defensive value, lessons learned, and non-sensitive evidence reference. Do not include credentials or confidential details."
+    privacyNote="Create, edit, search, and delete portfolio entries locally. This preview does not publish a public portfolio or verify project claims."
+  />;
+}
