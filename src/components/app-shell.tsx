@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity, BookOpen, Bookmark, ClipboardCheck, Clock3, FileCheck2,
   LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Shield, ShieldCheck, Users, X, FlaskConical, Briefcase, Folder, MessageCircle, Settings
@@ -17,6 +17,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, token, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileOpen(false);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
 
   if (!user || !token || pathname === "/" || pathname === "/login" || pathname === "/register") {
     return <>{children}</>;
@@ -51,6 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   )?.label ?? "EOSP workspace";
 
   return <div className={`app-frame ${collapsed ? "sidebar-collapsed" : ""}`}>
+    <a className="skip-link" href="#page-content">Skip to main content</a>
     {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside id="main-navigation" className={`app-sidebar ${mobileOpen ? "mobile-visible" : ""}`} aria-label="Main navigation">
       <div className="sidebar-brand-row">
@@ -90,7 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="topbar-right"><span className="secure-indicator"><span/> Secure workspace</span><span className="topbar-role">{user.role}</span><button className="topbar-signout" onClick={signOut}>Sign out</button></div>
       </header>
-      <div className="app-content">{children}</div>
+      <div id="page-content" className="app-content" tabIndex={-1}>{children}</div>
     </div>
   </div>;
 }
