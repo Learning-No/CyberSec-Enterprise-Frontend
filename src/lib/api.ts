@@ -1,8 +1,17 @@
 import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary, AssignmentSubmission, Bookmark, LearningHistoryItem, AdminUser, AdminOverview, ContentRelease, AuditLog } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+const configuredApiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+const API_BASE = configuredApiBase
+  ? configuredApiBase.replace(/\/+$/, "")
+  : process.env.NODE_ENV === "development"
+    ? "http://localhost:8000/api/v1"
+    : "";
 
 export async function apiRequest<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
+  if (!API_BASE) {
+    throw new Error("The EOSP API is not configured for this deployment. Please try again after the API service is connected.");
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     cache: "no-store",
@@ -26,7 +35,6 @@ export const getProgress = (token: string) => apiRequest<ProgressSummary>("/prog
 export const completeModule = (token: string, id: string) => apiRequest<{ module_id: string; is_completed: boolean; message: string }>(`/modules/${encodeURIComponent(id)}/complete`, token, { method: "POST" });
 export const getAssessment = (token: string, id: string) => apiRequest<Assessment>(`/modules/${encodeURIComponent(id)}/assessment`, token);
 export const submitAssessment = (token: string, id: string, answers: Record<string, string>) => apiRequest<AssessmentResult>(`/modules/${encodeURIComponent(id)}/assessment/submit`, token, { method: "POST", body: JSON.stringify({ answers }) });
-
 
 export const getBookmarks = (token: string) => apiRequest<Bookmark[]>("/bookmarks/me", token);
 export const addBookmark = (token: string, module_id: string, section_title: string) =>
