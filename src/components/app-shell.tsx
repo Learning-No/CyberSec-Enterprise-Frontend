@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Activity, BookOpen, Bookmark, ClipboardCheck, Clock3, FileCheck2,
-  LayoutDashboard, Menu, PanelLeftClose, Shield, ShieldCheck, Users, X
+  LayoutDashboard, Menu, PanelLeftClose, Shield, ShieldCheck, Users, X, FlaskConical, BriefcaseBusiness, FolderKanban, LibraryBig, MessagesSquare, Settings
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
@@ -26,6 +26,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { label: "WORKSPACE", items: [
       { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
       { label: "Learning modules", href: "/modules", icon: BookOpen },
+      { label: "Security labs", href: "/labs", icon: FlaskConical },
+      { label: "Resources", href: "/resources", icon: LibraryBig },
+      { label: "Portfolio", href: "/portfolio", icon: FolderKanban },
+      { label: "Career development", href: "/career", icon: BriefcaseBusiness },
+      { label: "Community", href: "/community", icon: MessagesSquare },
+      { label: "Settings", href: "/settings", icon: Settings },
       { label: "Assignments", href: "/assignments", icon: ClipboardCheck },
       { label: "Bookmarks", href: "/bookmarks", icon: Bookmark },
       { label: "Progress", href: "/progress", icon: Activity },
