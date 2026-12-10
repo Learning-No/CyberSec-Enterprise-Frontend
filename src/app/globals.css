@@ -409,3 +409,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lesson-markdown th,.lesson-markdown td{padding:10px 12px;border:1px solid var(--border);text-align:left;vertical-align:top}
 .lesson-markdown th{background:var(--panel);color:var(--text)}
 .lesson-markdown td{color:var(--muted)}
+
+
+/* Dashboard domain cards are full-card navigation targets */
+.dashboard-domain-link{display:block;min-width:0;border-radius:13px;color:inherit;text-decoration:none}
+.dashboard-domain-link:focus-visible{outline:2px solid #80b5ff;outline-offset:4px}
+.dashboard-domain-card{height:100%;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.dashboard-domain-link:hover .dashboard-domain-card{transform:translateY(-3px);border-color:#5788c3;box-shadow:0 12px 30px #02071155}
+.dashboard-domain-cta{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:#8dbbff;font-size:13px;font-weight:700}
+.module-group{scroll-margin-top:100px}
+@media(prefers-reduced-motion:reduce){.dashboard-domain-card{transition:none}.dashboard-domain-link:hover .dashboard-domain-card{transform:none}}
