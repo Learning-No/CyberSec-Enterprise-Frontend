@@ -1,8 +1,17 @@
 import type { Assessment, AssessmentResult, ModuleDetail, ModuleSummary, ProgressSummary, AssignmentSubmission, Bookmark, LearningHistoryItem, AdminUser, AdminOverview, ContentRelease, AuditLog } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+const configuredApiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+const API_BASE = configuredApiBase
+  ? configuredApiBase.replace(/\/+$/, "")
+  : process.env.NODE_ENV === "development"
+    ? "http://localhost:8000/api/v1"
+    : "";
 
 export async function apiRequest<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
+  if (!API_BASE) {
+    throw new Error("The EOSP API is not configured for this deployment. Please try again after the API service is connected.");
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     cache: "no-store",
@@ -51,7 +60,6 @@ export const getContentReleases = (token: string, state = "pending") =>
   apiRequest<ContentRelease[]>(`/admin/content-releases?state=${encodeURIComponent(state)}&offset=0&limit=100`, token);
 export const reviewContentRelease = (token: string, id: string, status: "approved" | "changes_requested" | "rejected", reviewer_notes: string) =>
   apiRequest<ContentRelease>(`/admin/content-releases/${encodeURIComponent(id)}`, token, { method: "PATCH", body: JSON.stringify({ status, reviewer_notes }) });
-export const getAuditLogs = (token: string) => apiRequest<AuditLog[]>("/admin/audit-logs?offset=0&limit=100", token);
 
 export const submitContentProposal = (token: string, payload: { module_id: string; title: string; version: string; change_notes: string }) =>
   apiRequest<ContentRelease>("/admin/content-releases", token, { method: "POST", body: JSON.stringify(payload) });
