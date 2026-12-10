@@ -5,6 +5,7 @@ export function generateStaticParams() {
   return lessons.map((lesson) => ({ moduleId: lesson.id }));
 }
 
-export default function ModuleLearningPage({ params }: { params: { moduleId: string } }) {
-  return <ModuleLearningClient moduleId={params.moduleId} />;
+export default async function ModuleLearningPage({ params }: { params: Promise<{ moduleId: string }> }) {
+  const { moduleId } = await params;
+  return <ModuleLearningClient moduleId={moduleId} />;
 }
