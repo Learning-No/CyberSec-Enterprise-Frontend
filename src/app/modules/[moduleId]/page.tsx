@@ -76,7 +76,7 @@ export default function ModuleLearningPage() {
       <h2>Learning objectives</h2><ul className="objective-list">{module.objectives.map(item => <li key={item}>{item}</li>)}</ul>
     </section>
     {module.sections.map((section, index) => <section className="lesson-section" key={section.title}>
-      <div className="section-number">{String(index + 1).padStart(2, "0")}</div><div><h2>{section.title}</h2><p>{section.body}</p></div>
+      <div className="section-number">{String(index + 1).padStart(2, "0")}</div><div><div className="section-heading"><h2>{section.title}</h2><button className="secondary-button" disabled={bookmarking === section.title} onClick={() => saveBookmark(section.title)}>{bookmarking === section.title ? "Saving…" : "Save section"}</button></div><p>{section.body}</p></div>
     </section>)}
     <section className="panel">
       <h2>Key takeaways</h2><ul className="objective-list">{module.takeaways.map(item => <li key={item}>{item}</li>)}</ul>
@@ -95,6 +95,7 @@ export default function ModuleLearningPage() {
     </section>}
     {!assessment && <p className="note">A knowledge check for this module is being prepared. You can still complete the lesson and track your progress.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p className="note" role="status">{notice}</p>}
     <div className="page-footer"><Link className="text-link" href="/modules">← Back to all modules</Link><Link className="text-link" href="/progress">View my progress →</Link></div>
   </main>;
 }
