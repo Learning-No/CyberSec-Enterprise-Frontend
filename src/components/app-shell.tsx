@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Activity, Award, BookOpen, Bookmark, ClipboardCheck, Clock3, FileCheck2,
-  LayoutDashboard, Menu, PanelLeftClose, Settings, Shield, ShieldCheck, Users, X
+  Activity, BookOpen, Bookmark, ClipboardCheck, Clock3, FileCheck2,
+  LayoutDashboard, Menu, PanelLeftClose, Shield, ShieldCheck, Users, X
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 
