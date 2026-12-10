@@ -291,3 +291,30 @@ button, input, select, textarea { font: inherit; }
   .app-content .stats-grid { grid-template-columns:1fr; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+
+
+/* Final blue treatment for public and authentication surfaces */
+.auth-panel {
+  background: linear-gradient(145deg, #142034, #0d1726);
+  border-color: #2c4564;
+}
+.auth-panel .eyebrow { color: #78adf5; }
+.auth-panel .primary-button,
+.public-nav .primary-button,
+.public-hero .primary-button {
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 7px 20px #2563eb2b;
+}
+.auth-panel .primary-button:hover,
+.public-nav .primary-button:hover,
+.public-hero .primary-button:hover { background: #4b91ff; }
+.auth-form input:focus-visible,
+.auth-form select:focus-visible,
+.auth-form textarea:focus-visible { outline: 2px solid #80b5ff; outline-offset: 2px; }
+.public-nav-link:hover, .public-secondary:hover { color: #fff; border-color: #5788c3; }
+.primary-button:focus-visible, .secondary-button:focus-visible,
+.nav-link:focus-visible, .public-secondary:focus-visible {
+  outline: 2px solid #80b5ff;
+  outline-offset: 3px;
+}
