@@ -21,7 +21,7 @@ export const domains = [
   { id: "ai-security", title: "AI & LLM Security", description: "Secure AI system design, risk assessment, evaluation, and responsible testing.", moduleIds: ["ai-security-foundations","llm-application-security","ai-agent-security"] }
 ] as const;
 
-export const lessons: CurriculumLesson[] = [
+export const lessons = ([
 {
 id:"web-security-foundations",domain:"vapt",title:"Web Security Foundations",level:"foundation",
 objectives:["Describe HTTP request and response structure","Explain authentication, authorization, validation, and output encoding","Recognize common web risk categories and document remediation"],
@@ -183,7 +183,7 @@ sections:[
 {title:"Monitoring and recovery",body:"Log tool calls and approvals, provide revocation controls, set usage limits, and test safe failure and recovery behavior."}
 ],takeaways:["Treat tools as privileged integrations.","Use least privilege and approval gates.","Log actions and provide revocation."]
 }
-].map(lesson => ({
+] satisfies CurriculumLesson[]).map(lesson => ({
   ...lesson,
   safeActivity: "Use an instructor-provided sandbox, a deliberately designed local training application, or approved documentation. Keep all practice within written authorization and avoid real credentials or personal data. Record observations and remediation recommendations rather than attempting actions against public or third-party systems.",
   completionCriteria: "Explain the objectives in your own words, identify the relevant defensive controls, and write a concise evidence-based summary with practical recommendations."
