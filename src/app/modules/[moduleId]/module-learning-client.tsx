@@ -68,7 +68,6 @@ export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
     } finally { setBusy(false); }
   }
 
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   if (!lesson) return <main className="workspace"><section className="panel"><h1>Lesson not found</h1><p className="muted">This lesson is not included in the current published curriculum.</p><Link className="text-link" href="/modules">Back to curriculum</Link></section></main>;
 
   const displayLesson = moduleData ?? lesson;
