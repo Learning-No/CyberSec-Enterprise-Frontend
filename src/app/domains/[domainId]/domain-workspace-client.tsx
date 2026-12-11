@@ -28,7 +28,6 @@ export default function DomainWorkspaceClient({ domainId }: { domainId: string }
       .filter((lesson) => `${lesson.title} ${lesson.summary} ${lesson.objectives.join(" ")}`.toLowerCase().includes(query.toLowerCase()))
     : [], [domain, query]);
 
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><p className="muted">Sign in to access your learning workspace.</p><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   if (!domain) return <main className="workspace"><section className="panel"><div className="eyebrow">DOMAIN NOT FOUND</div><h1>This learning path is unavailable.</h1><p className="muted">Choose a domain from the curriculum directory.</p><Link className="primary-button" href="/modules">Browse all domains</Link></section></main>;
 
   const completed = domain.moduleIds.filter((id) => progress.find((item) => item.id === id)?.is_completed).length;
