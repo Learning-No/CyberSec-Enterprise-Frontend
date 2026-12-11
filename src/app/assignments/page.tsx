@@ -30,7 +30,6 @@ export default function AssignmentsPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to submit assignment."); }
     finally { setBusy(false); }
   }
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   return <main className="workspace">
     <div className="page-heading"><div><div className="eyebrow">Practice and feedback</div><h1>Assignments</h1><p className="muted">Submit written work for instructor review. Do not include passwords, private records, or other sensitive information.</p></div><Link className="secondary-button" href="/modules">Browse lessons</Link></div>
     <section className="panel"><h2>Submit an assignment</h2><form className="auth-form" onSubmit={handleSubmit}>
