@@ -7,7 +7,7 @@ import { deleteBookmark, getBookmarks } from "@/lib/api";
 import type { Bookmark } from "@/lib/types";
 
 export default function BookmarksPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [items, setItems] = useState<Bookmark[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
