@@ -9,7 +9,7 @@ import { getModules } from "@/lib/api";
 import type { ModuleSummary } from "@/lib/types";
 
 export default function DomainWorkspaceClient({ domainId }: { domainId: string }) {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const domain = domains.find((item) => item.id === domainId);
   const [progress, setProgress] = useState<ModuleSummary[]>([]);
   const [progressUnavailable, setProgressUnavailable] = useState(false);
