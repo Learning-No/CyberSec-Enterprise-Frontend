@@ -10,7 +10,7 @@ import { LessonMarkdown } from "@/components/lesson-markdown";
 
 export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
   const lesson = getLesson(moduleId);
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [moduleData, setModuleData] = useState<ModuleDetail | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
