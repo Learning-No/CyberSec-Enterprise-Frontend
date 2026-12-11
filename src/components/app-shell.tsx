@@ -8,6 +8,7 @@ import {
   LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Shield, ShieldCheck, Users, X, FlaskConical, Briefcase, Folder, MessageCircle, Settings
 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import { domains } from "@/content/curriculum";
 
 type NavItem = { label: string; href: string; icon: typeof LayoutDashboard };
 type NavGroup = { label: string; items: NavItem[] };
@@ -52,7 +53,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { label: "Platform admin", href: "/admin", icon: Users },
     ]}] : []),
   ];
-  const pageTitle = groups.flatMap(group => group.items).find(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/")))?.label ?? "EOSP workspace";
+  const activeDomain = domains.find(domain => pathname === `/domains/${domain.id}`);
+  const pageTitle = activeDomain?.title ?? groups.flatMap(group => group.items).find(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/")))?.label ?? "EOSP workspace";
 
   return <div className={`app-frame ${collapsed ? "sidebar-collapsed" : ""}`}>
     <a className="skip-link" href="#page-content">Skip to main content</a>
