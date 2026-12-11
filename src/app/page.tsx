@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BrainCircuit, Network, Shield, ShieldCheck, TerminalSquare, BookOpen } from "lucide-react";
 
 const domains = [
-  { number: "01", title: "Vulnerability Assessment", short: "VAPT", detail: "Build a strong foundation in authorized web, API, network and infrastructure security review.", icon: ShieldCheck },
+  { number: "01", title: "Vulnerability Assessment & Penetration Testing", short: "VAPT", detail: "Build a strong foundation in authorized web, API, network and infrastructure security review.", icon: ShieldCheck },
   { number: "02", title: "Advanced Penetration Testing", short: "ADVANCED VAPT", detail: "Study specialist web, API, network, Android and infrastructure assessment methodology.", icon: BookOpen },
   { number: "03", title: "Enterprise Offensive Security", short: "ENTERPRISE", detail: "Understand identity, operating systems, enterprise infrastructure and cloud security.", icon: Network },
   { number: "04", title: "Red Team Operations", short: "RED TEAM", detail: "Study governed simulation, detection validation, scope management and professional reporting.", icon: TerminalSquare },
@@ -36,6 +36,7 @@ export default function HomePage() {
             <div className="visual-top"><strong>EOSP / LEARNING OVERVIEW</strong><span className="visual-status">● SYSTEM READY</span></div>
             <div className="visual-grid">
               <div className="visual-tile"><ShieldCheck size={20}/><strong>VAPT foundations</strong><span>Structured learning path</span></div>
+              <div className="visual-tile"><BookOpen size={20}/><strong>Advanced penetration testing</strong><span>Specialist assessment pathway</span></div>
               <div className="visual-tile"><Network size={20}/><strong>Enterprise security</strong><span>Core security concepts</span></div>
               <div className="visual-tile"><TerminalSquare size={20}/><strong>Governed simulation</strong><span>Authorized lab principles</span></div>
               <div className="visual-tile"><BrainCircuit size={20}/><strong>AI security</strong><span>Responsible evaluation</span></div>
