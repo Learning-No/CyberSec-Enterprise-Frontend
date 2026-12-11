@@ -7,7 +7,7 @@ import { getProgress } from "@/lib/api";
 import type { ProgressSummary } from "@/lib/types";
 
 export default function ProgressPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
