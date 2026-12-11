@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth-provider";
 import type { AssignmentSubmission, ModuleSummary } from "@/lib/types";
 
 export default function AssignmentsPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [modules, setModules] = useState<ModuleSummary[]>([]);
   const [items, setItems] = useState<AssignmentSubmission[]>([]);
   const [moduleId, setModuleId] = useState("");
