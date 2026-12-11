@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { domains, lessons } from "@/content/curriculum";
 
