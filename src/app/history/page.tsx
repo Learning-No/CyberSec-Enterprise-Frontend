@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth-provider";
 import type { LearningHistoryItem } from "@/lib/types";
 
 export default function LearningHistoryPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [items, setItems] = useState<LearningHistoryItem[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
