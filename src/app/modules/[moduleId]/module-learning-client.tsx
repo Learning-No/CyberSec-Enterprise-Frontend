@@ -10,7 +10,7 @@ import { LessonMarkdown } from "@/components/lesson-markdown";
 
 export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
   const lesson = getLesson(moduleId);
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [moduleData, setModuleData] = useState<ModuleDetail | null>(null);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -68,7 +68,6 @@ export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
     } finally { setBusy(false); }
   }
 
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   if (!lesson) return <main className="workspace"><section className="panel"><h1>Lesson not found</h1><p className="muted">This lesson is not included in the current published curriculum.</p><Link className="text-link" href="/modules">Back to curriculum</Link></section></main>;
 
   const displayLesson = moduleData ?? lesson;

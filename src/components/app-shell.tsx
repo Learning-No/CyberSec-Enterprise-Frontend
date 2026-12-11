@@ -15,7 +15,8 @@ type NavGroup = { label: string; items: NavItem[] };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, token, signOut } = useAuth();
+  const { user } = useAuth();
+  const activeUser = user ?? { full_name: "Guest Learner", role: "learner" };
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -28,7 +29,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [mobileOpen]);
 
-  if (!user || !token || pathname === "/" || pathname === "/login" || pathname === "/register") return <>{children}</>;
+  if (pathname === "/" || pathname === "/login" || pathname === "/register") return <>{children}</>;
 
   const groups: NavGroup[] = [
     { label: "WORKSPACE", items: [
@@ -45,11 +46,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { label: "Progress", href: "/progress", icon: Activity },
       { label: "Learning history", href: "/history", icon: Clock3 },
     ]},
-    ...(user.role === "instructor" || user.role === "admin" ? [{ label: "INSTRUCTOR", items: [
+    ...(activeUser.role === "instructor" || activeUser.role === "admin" ? [{ label: "INSTRUCTOR", items: [
       { label: "Assignment review", href: "/instructor/assignments", icon: FileCheck2 },
       { label: "Content proposals", href: "/instructor/content-proposals", icon: ShieldCheck },
     ]}] : []),
-    ...(user.role === "admin" ? [{ label: "ADMINISTRATION", items: [
+    ...(activeUser.role === "admin" ? [{ label: "ADMINISTRATION", items: [
       { label: "Platform admin", href: "/admin", icon: Users },
     ]}] : []),
   ];
@@ -65,15 +66,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button className="sidebar-icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18}/></button>
         <button className="sidebar-icon-button desktop-collapse" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
       </div>
-      <div className="sidebar-user"><div className="user-avatar">{user.full_name.trim().charAt(0).toUpperCase()}</div><div className="sidebar-user-copy"><strong>{user.full_name}</strong><span>{user.role} · local demo</span></div></div>
+      <div className="sidebar-user"><div className="user-avatar">{activeUser.full_name.trim().charAt(0).toUpperCase()}</div><div className="sidebar-user-copy"><strong>{activeUser.full_name}</strong><span>open access · preview</span></div></div>
       <nav className="sidebar-nav">{groups.map(group => <section className="nav-group" key={group.label}><p className="nav-group-label">{group.label}</p>{group.items.map(item => {const Icon=item.icon;const active=pathname===item.href||(item.href!=="/dashboard"&&pathname.startsWith(item.href+"/"))||(item.href==="/modules"&&pathname.startsWith("/domains/"));return <Link key={item.href} href={item.href} onClick={()=>setMobileOpen(false)} className={`sidebar-link ${active?"active":""}`} aria-current={active?"page":undefined} title={collapsed?item.label:undefined}><Icon size={18} strokeWidth={1.9}/><span>{item.label}</span></Link>;})}</section>)}</nav>
-      <div className="sidebar-bottom"><div className="sidebar-safety"><ShieldCheck size={17}/><span>Authorized, controlled learning only.</span></div><Link href="/" className="sidebar-home-link">Public EOSP homepage</Link></div>
+      <div className="sidebar-bottom"><div className="sidebar-safety"><ShieldCheck size={17}/><span>Authorized, controlled learning only.</span></div><Link href="/" className="sidebar-home-link">EOSP home</Link></div>
     </aside>
     <div className="app-main">
       <header className="app-topbar"><div className="topbar-left"><button className="sidebar-icon-button mobile-menu-button" onClick={()=>setMobileOpen(true)} aria-label="Open navigation" aria-controls="main-navigation" aria-expanded={mobileOpen}><Menu size={20}/></button><div><div className="topbar-kicker">ENTERPRISE OFFENSIVE SECURITY PROGRAM</div><div className="topbar-page-title">{pageTitle}</div></div></div>
-        <div className="topbar-right"><span className="completion-pill">LOCAL DEMO</span><span className="topbar-role">{user.role}</span><button className="topbar-signout" onClick={signOut}>Sign out</button></div>
+        <div className="topbar-right"><span className="completion-pill">OPEN ACCESS</span><span className="topbar-role">GUEST MODE</span></div>
       </header>
-      <div className="demo-banner" role="status"><strong>Standalone preview</strong><span>Interactions and progress are saved in this browser only. No backend or server is connected.</span></div>
+      <div className="demo-banner" role="status"><strong>Public learning preview</strong><span>No account required. Learning progress and saved items stay in this browser.</span></div>
       <div id="page-content" className="app-content" tabIndex={-1}>{children}</div>
     </div>
   </div>;

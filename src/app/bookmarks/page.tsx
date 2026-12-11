@@ -7,7 +7,7 @@ import { deleteBookmark, getBookmarks } from "@/lib/api";
 import type { Bookmark } from "@/lib/types";
 
 export default function BookmarksPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [items, setItems] = useState<Bookmark[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -23,7 +23,6 @@ export default function BookmarksPage() {
     catch (e) { setError(e instanceof Error ? e.message : "Unable to remove bookmark."); }
     finally { setBusyId(""); }
   }
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   return <main className="workspace">
     <div className="page-heading"><div><div className="eyebrow">Personal learning library</div><h1>Saved lessons</h1><p className="muted">Keep important lesson sections close at hand.</p></div><Link className="secondary-button" href="/modules">Browse modules</Link></div>
     {loading && <p className="muted">Loading saved lessons…</p>}

@@ -7,7 +7,7 @@ import { getProgress } from "@/lib/api";
 import type { ProgressSummary } from "@/lib/types";
 
 export default function ProgressPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -17,7 +17,6 @@ export default function ProgressPage() {
     getProgress(token).then(setProgress).catch(reason => setError(reason instanceof Error ? reason.message : "Unable to read local progress.")).finally(() => setLoading(false));
   }, [token]);
 
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   return <main className="workspace">
     <div className="page-heading"><div><div className="eyebrow">Learner analytics</div><h1>My progress</h1><p className="muted">Your completion data is stored locally in this browser&apos;s demo workspace.</p></div><Link className="secondary-button" href="/modules">Continue learning</Link></div>
     {loading && <p className="muted">Loading progress…</p>}
