@@ -4,15 +4,14 @@ The web interface for the **Enterprise Offensive Security Program (EOSP)**, buil
 
 ## Interface
 
-- Public landing page and browser-only learner sign-in / profile creation.
-- Responsive workspace with collapsible desktop navigation and mobile navigation.
-- Five-domain catalogue with all 22 detailed lessons bundled into the static frontend.
-- Structured lesson reader with headings, lists, tables, code examples, objectives, takeaways, and safe activities.
-- Browser-local progress, practice knowledge checks, bookmarks, assignments, and learning history.
-- Instructor review and content-proposal workflows simulated locally.
-- Administrator overview, demo account controls, content review, and audit-event views simulated locally.
-- Interactive career, portfolio, resources, community, settings, and controlled-lab workspaces with search, private notes, and review marks.
-- Accessible focus states, keyboard navigation, reduced-motion support, route loading feedback, recoverable errors, and a not-found page.
+- Open-access landing page and public learner workspace; no sign-in or registration is required in this preview.
+- Linux-inspired dark interface with terminal details, high-contrast lime accents, responsive navigation and accessible focus states.
+- Five dedicated learning domains; each domain opens its own page and shows only its own modules.
+- All 22 published lessons bundled into the static frontend.
+- Structured lesson reader with objectives, takeaways, safe activities and local knowledge checks.
+- Browser-local progress, bookmarks, assignments, and learning history.
+- Interactive career, portfolio, resources, community, settings, and controlled-lab workspaces.
+- Keyboard navigation, reduced-motion support, route loading feedback, recoverable errors, and a not-found page.
 
 ## Technology
 
@@ -24,48 +23,32 @@ The web interface for the **Enterprise Offensive Security Program (EOSP)**, buil
 ## Run locally
 
 1. Install Node.js 20 or later.
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
+2. Install dependencies with `npm install`.
+3. Start the development server with `npm run dev`.
 4. Open [http://localhost:3000](http://localhost:3000).
 
-Create a production build with `npm run build` and run it with `npm start`.
+Create a production build with `npm run build`.
 
-## Demo access
+## Open-access preview
 
-The site currently runs as a **standalone browser demo**. It does not call or connect to the EOSP backend.
+The frontend currently opens directly in guest learner mode. Sign-in and registration are disabled; the legacy `/login` and `/register` routes send visitors to the curriculum.
 
-Use one of these demo identities on the sign-in page (any non-empty password works):
+Progress, practice scores, bookmarks, assignment examples, and private notes are saved in this browser's local storage. Data is not synchronized to a server or other devices. Clearing browser site data clears the local preview.
 
-- `admin@eosp.local` — simulated administrator workspace.
-- `instructor@eosp.local` — simulated instructor workspace.
-- `learner@eosp.local` — simulated learner workspace.
-
-You can also create a local learner profile. Progress, practice scores, bookmarks, assignment examples, review records, and private notes are saved in this browser's local storage. The Settings page can reset local learning data. Clearing browser site data also clears the demo.
-
-These demo roles are not real authentication or authorization. Do not enter passwords you use elsewhere, secrets, personal records, customer data, or confidential information. Local practice scores are not official assessment results.
+Guest mode is only a navigation convenience, not authentication or authorization. Do not enter real passwords, secrets, personal records, customer data, or confidential information. Local practice scores are not official assessment results.
 
 ## Frontend boundaries
 
 - Practical labs are learning briefs only; no target execution, public-target testing, or attack tooling is provided.
 - Red Team learning focuses on authorization, tabletop simulation, defensive telemetry, and governance.
-- Community and instructor/admin operations are local simulations and do not communicate with other users.
+- Community and learner workspaces are local previews and do not communicate with other users.
 - Local data is not synchronized between browsers or devices.
 
 ## Future backend integration
 
 The backend remains in its separate repository and is intentionally disconnected during this phase. The frontend's data access functions are isolated in `src/lib/api.ts`; when server integration is approved later, that adapter can be replaced without redesigning the lesson catalogue and main page components.
 
-Before production use, implement real authentication, server-side authorization, secure sessions, persistent data storage, audit controls, rate limits, monitoring, and end-to-end security testing. Never treat local demo role checks or browser storage as security boundaries.
+Before production use, implement real authentication, server-side authorization, secure sessions, persistent data storage, audit controls, rate limits, monitoring, and end-to-end security testing. Never treat browser storage or guest mode as a security boundary.
 
 ## Quality checks
 
