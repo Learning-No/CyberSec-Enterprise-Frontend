@@ -1549,48 +1549,68 @@
       "summary": "This module extends Web Security Foundations into a structured, professional review of application controls. It teaches vulnerability recognition, safe validation planning, evidence quality, and remediation. It does not provide exploit payloads, bypass recipes, or instructions for attacking live applications. Exercises use synthetic request records, code-review excerpts, and isolated instructor-provided applications only.",
       "sections": [
         {
-          "title": "Official curriculum outline",
-          "body": "1. OWASP Top 10 — Deep Exploitation\n2. Cross-Site Scripting (Stored, Reflected, DOM-based)\n3. Business Logic Vulnerabilities\n4. XML External Entity (XXE) Attacks\n5. File Upload & Path Traversal Exploitation\n6. SQL Injection (Advanced, Blind, Out-of-Band)\n7. Authentication & Session Management Attacks\n8. Server-Side Request Forgery (SSRF)\n9. Insecure Deserialization\n10. Burp Suite Professional — Advanced Workflows\n\nOutcome: Identify, exploit and report critical web vulnerabilities using professional methodology.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+          "title": "1. HTTP architecture and assessment workflow",
+          "body": "An HTTP transaction contains a method, path, headers and optional body. The response contains a status, headers and optional body. Review cookies, authorization context, cache directives, content type, redirects and error behavior. A successful status code does not establish that the caller was authorized.\n\n```http\nGET /v1/profile HTTP/1.1\nHost: app.example.test\nAccept: application/json\nCookie: session=[REDACTED]\n```\n\n```http\nHTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n{\"displayName\":\"Sample Learner\"}\n```\n\nSynthetic interpretation: the application returned a profile. A reviewer must still compare the authenticated identity, record owner and permitted fields.\n\n```text\nBrowser -> Gateway\nGateway -> Application\nApplication -> Identity service\nApplication -> (Database)\nApplication -> Approved integrations\nApplication -> Security logs\n```\n\nAt every trust boundary ask who controls the data, which identity is asserted, what validation occurs, what is logged and how failures are handled."
         },
         {
-          "title": "1. OWASP risk-based review",
-          "body": "Use the current OWASP Top 10 as a risk-awareness framework, not as a checklist that guarantees security. Review access control, cryptographic practices, injection, insecure design, security configuration, vulnerable components, authentication failures, integrity failures, logging/monitoring, and server-side request risks. Map each observation to the application's architecture and business purpose.\n\nA finding should identify the affected trust boundary, expected control, observed evidence, impact, and fix. Confirm the relevant OWASP edition and application context before citing a category."
+          "title": "2. OWASP Top 10 risk review",
+          "body": "Use the current OWASP Top 10 as a risk taxonomy, not a complete test plan. Review access control, cryptography, injection, insecure design, configuration, vulnerable components, authentication, integrity, logging and server-side request risks. Record the edition used. A useful finding names the affected component, expected control, evidence, impact, confidence and remediation."
         },
         {
-          "title": "2. Cross-site scripting and output handling",
-          "body": "Stored, reflected, and DOM-based cross-site scripting describe different data flows in which untrusted content may reach an executable browser context. Review where user-controlled data enters, how it is stored or reflected, how client-side code processes it, and whether context-appropriate output encoding and safe DOM APIs are used.\n\nFor a safe exercise, inspect fictional source snippets and a table of input-to-output flows. Identify the missing defensive control and propose context-aware encoding, safe templating, content security policy as defense in depth, and regression tests. Do not create or deploy executable payloads."
+          "title": "3. Cross-Site Scripting: stored, reflected and DOM-based",
+          "body": "XSS is a browser trust-boundary failure where untrusted content is interpreted in an active browser context.\n- Stored: data is persisted and later rendered.\n- Reflected: request data is incorporated into an immediate response.\n- DOM-based: client-side code moves data into a sensitive DOM sink.\n\n```text\nUntrusted input -> S\nS -> (Record)\nS -> Response\nS -> DOM logic\n(Record) -> Output context\nResponse -> Output context\nDOM logic -> Output context\nOutput context -> C\nC -> Rendered as data\nC -> Potential active interpretation\n```\n\nSafe JavaScript pattern for plain text:\n```javascript\nconst message = \"Sample <tag> text\";\ndocument.querySelector(\"#notice\").textContent = message;\n```\nExpected display is literal text, not a new HTML element. Use context-aware output encoding and safe templating. Rich HTML requires a maintained sanitizer with a narrow allowlist. Content Security Policy is defense-in-depth, not a replacement.\n\nReview: input source, storage, rendering context, safe API, output encoding and regression tests."
         },
         {
-          "title": "3. Business logic and authorization",
-          "body": "Business logic flaws occur when an application permits a workflow that conflicts with its intended rules. Examples include inconsistent approval states, missing ownership checks, invalid transaction transitions, and assumptions that a UI control enforces a policy.\n\nReview role and object authorization separately. Create a permission matrix for fictional roles and resources, then compare expected decisions with supplied test results. Recommend server-side policy checks, explicit state machines, transaction integrity, and audit records."
+          "title": "4. Business logic and authorization",
+          "body": "Separate authentication (who), function authorization (which action), object authorization (which record), property authorization (which fields) and workflow policy (which state transition). UI visibility is not enforcement.\n\n| Role | View own record | Approve request | Manage users |\n|---|---|---|---|\n| Learner | Yes | No | No |\n| Reviewer | Assigned only | Assigned only | No |\n| Administrator | Policy-defined | Policy-defined | Yes |\n\nUse server-side deny-by-default checks, ownership validation, explicit state machines, transaction integrity and audit records. Synthetic case: a reviewer may approve only assigned requests and only while their state is Pending."
         },
         {
-          "title": "4. XML and parser safety",
-          "body": "XML External Entity (XXE) risk is associated with unsafe XML parser configuration and untrusted document processing. Review whether external entity resolution and unnecessary document features are disabled, whether parsers are maintained, and whether document-processing services run with restricted permissions.\n\nUse a supplied parser configuration summary and benign sample metadata. Do not construct external entity payloads or direct a parser toward external resources. Recommend secure parser defaults, input format constraints, dependency updates, and isolation."
+          "title": "5. XML External Entity and parser safety",
+          "body": "XXE risk is associated with unsafe XML parser features that permit external entity resolution. Review parser defaults, DTD and external entity settings, library lifecycle, schema validation, document size/depth and process permissions. Disable unnecessary external resolution and isolate document processing. Do not create external entity payloads or cause a parser to contact another system."
         },
         {
-          "title": "5. File upload and path handling",
-          "body": "File workflows should enforce server-side authorization, size limits, content validation, safe storage names, storage isolation, and controlled download behavior. A filename or declared MIME type is not proof of file content. Path handling should use canonical application-controlled storage references rather than trusting user-supplied paths.\n\nReview a fictional upload design and identify missing checks. Recommend storage outside executable web roots, generated identifiers, content inspection, malware scanning through approved services, access checks, and safe retention/deletion policies. Do not test traversal strings or upload executable files."
+          "title": "6. File upload and path handling",
+          "body": "Treat filename, extension and declared MIME type as untrusted metadata. Secure workflows enforce authorization, size limits, content inspection, server-generated identifiers, storage isolation, download authorization, retention and deletion.\n\n```text\nUpload -> Authenticate and authorize\nAuthenticate and authorize -> Size and format checks\nSize and format checks -> Content inspection\nContent inspection -> Generate storage ID\nGenerate storage ID -> Non-executable isolated storage\nNon-executable isolated storage -> Authorize download\nAuthorize download -> Audit and retention\n```\n\nSafe pseudocode:\n```text\nif not user_can_upload(user, destination): reject\nif file_size > configured_limit: reject\nif detected_format not in approved_formats: reject\nstorage_id = generate_random_identifier()\nstore_in_quarantine(storage_id, file_bytes)\nrecord_audit_event(user, storage_id)\n```\n\nIllustrative output: UPLOAD_REVIEW accepted_for_quarantine; storage_id sample-7f2a. This is a teaching example, not a real tool result. Never concatenate an untrusted path into a filesystem path."
         },
         {
-          "title": "6. Injection and database access",
-          "body": "SQL injection is a class of weakness in which untrusted input changes the meaning of a database query. Blind and out-of-band variants describe cases where results are not directly displayed or where an external interaction is involved. This module focuses on prevention and review: parameterized queries, safe query builders, least-privilege database identities, error handling, and monitoring.\n\nInspect supplied pseudocode and identify unsafe string construction. Rewrite it conceptually using bound parameters. Do not perform injection attempts, extract records, or use external callbacks. Verify fixes with unit tests and approved static analysis."
+          "title": "7. SQL injection and database safety",
+          "body": "Injection occurs when untrusted input changes query structure. Parameterized queries keep values separate from SQL syntax.\n\nSafe Python DB-API pattern:\n```python\ncursor.execute(\n    \"SELECT display_name FROM learners WHERE learner_id = %s\",\n    (learner_id,)\n)\n```\nPlaceholder syntax depends on the driver. Add least-privilege database accounts, generic client errors, protected logs, query timeouts and regression tests. Blind and out-of-band injection are risk concepts; no extraction, timing or callback procedure is taught."
         },
         {
-          "title": "7. Authentication and session management",
-          "body": "Review identity proofing, password storage policy, multi-factor authentication, account recovery, session creation, renewal, expiry, logout, and revocation. Check that session identifiers are protected, authorization is evaluated on every sensitive server-side action, and security events are logged without recording secrets.\n\nUse synthetic user roles and sample session lifecycle diagrams. Recommend secure cookie attributes, appropriate rotation and expiry, rate controls, recovery safeguards, and monitoring. Do not collect or reuse real credentials or tokens."
+          "title": "8. Authentication and session management",
+          "body": "Review identity proofing, password storage policy, MFA, account recovery, session creation, renewal, expiry, logout and revocation. Sensitive actions require server-side authorization. Cookies should use suitable Secure, HttpOnly and SameSite attributes.\n\n```http\nSet-Cookie: session=[REDACTED]; Secure; HttpOnly; SameSite=Lax; Path=/\n```\n\nExpected review: HTTPS-only transport, script inaccessibility and a defined cross-site policy. Never include real tokens in evidence."
         },
         {
-          "title": "8. Server-side request and deserialization risks",
-          "body": "Server-Side Request Forgery (SSRF) can arise when an application makes network requests based on insufficiently constrained user input. Review destination allowlists, DNS and redirect handling, egress restrictions, metadata-service protections, and separation of application privileges. Use architecture diagrams and policy examples, not live request attempts.\n\nInsecure deserialization occurs when untrusted serialized data is processed without adequate integrity and type constraints. Review format choice, schema validation, trusted data boundaries, library support, and safer data-transfer formats. Use a supplied code-review excerpt; do not create malicious serialized objects."
+          "title": "9. SSRF and insecure deserialization",
+          "body": "SSRF is a server-side trust-boundary risk when destinations are insufficiently constrained. Defenses include strict destination allowlists, egress restrictions, redirect validation, DNS-aware policy, metadata-service protections and least privilege. Review diagrams and policies; do not make requests to internal addresses.\n\nInsecure deserialization occurs when untrusted serialized data is reconstructed without adequate integrity and schema constraints. Prefer simple data formats, strict schemas, maintained parsers and authenticated integrity where needed. Review code and dependencies; do not create malicious serialized objects."
         },
         {
-          "title": "9. Professional proxy and scanner workflow",
-          "body": "Proxy and scanner products can support authorized review by organizing requests, recording evidence, and identifying candidate issues. A professional workflow includes confirming scope, using test accounts and synthetic data, minimizing request volume, redacting secrets, manually reviewing candidate findings, and recording tool limitations.\n\nCommercial product features and licensing vary. Tool familiarity is not a substitute for understanding HTTP, authorization, and application design. All hands-on use must follow the lab owner's written rules."
+          "title": "10. Proxy workflow and safe syntax",
+          "body": "An intercepting proxy helps an authorized team understand request/response flows. Governance requires written scope, lab target allowlist, synthetic accounts, secret redaction, low-impact settings, evidence retention and stop conditions.\n\nLocal-only syntax example; reads a sample file and sends no network traffic:\n```bash\ngrep -n \"Cache-Control\" sample-response.txt\n```\nIllustrative output:\n```text\n4:Cache-Control: no-store\n```\nInterpretation: the sample includes a no-store directive. Verify sensitive responses and intermediary cache policy separately."
         },
         {
-          "title": "10. Safe review checklist",
-          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| OWASP coverage | Are relevant risks mapped to the application's architecture? | Review matrix |\n| Output handling | Is untrusted content rendered in the correct context safely? | Source review and test notes |\n| Business logic | Are workflow rules enforced server-side? | Role/state matrix |\n| XML parsing | Are unsafe parser features disabled? | Configuration review |\n| File handling | Are uploads validated, isolated, and access-controlled? | Design and configuration |\n| Database access | Are queries parameterized and database rights minimized? | Code review |\n| Sessions | Are lifecycle, expiry, revocation, and cookie controls appropriate? | Session design |\n| SSRF | Are destinations constrained and egress controlled? | Architecture and policy |\n| Serialization | Are formats and schemas safely constrained? | Dependency and code review |"
+          "title": "Common mistakes",
+          "body": "- Treating a status code or scanner alert as proof.\n- Testing only the UI and ignoring server authorization.\n- Trusting filenames or client-calculated values.\n- Confusing token decoding with validation.\n- Saving secrets or personal data in screenshots.\n- Assuming one security header compensates for unsafe design."
+        },
+        {
+          "title": "Practical assessment",
+          "body": "For a fictional learning portal, review a permission matrix, sanitized response, file workflow, parser configuration and database pseudocode. Produce a trust-boundary diagram, four findings, control recommendations, severity rationale and regression tests. No live target or exploit payload is needed."
+        },
+        {
+          "title": "Report template",
+          "body": "Application/version; approved scope; component/trust boundary; expected control; sanitized evidence; validation limits; impact; severity/confidence; remediation owner/date; regression and retest result."
+        },
+        {
+          "title": "Knowledge check",
+          "body": "1. Differentiate stored, reflected and DOM-based XSS.\n2. Why is HTTP 200 not proof of object authorization?\n3. Why should storage IDs be server-generated?\n4. How do bound parameters separate values from SQL syntax?\n5. Which SSRF defenses operate at the network layer?\n6. What evidence is needed to confirm a finding?"
+        },
+        {
+          "title": "Learning resources",
+          "body": "- OWASP Top 10: https://owasp.org/www-project-top-ten/\n- OWASP Web Security Testing Guide: https://owasp.org/www-project-web-security-testing-guide/\n- OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/\n- PortSwigger Web Security Academy: https://portswigger.net/web-security\n- MDN HTTP: https://developer.mozilla.org/en-US/docs/Web/HTTP\n- OWASP YouTube: https://www.youtube.com/@OWASPGLOBAL\n- PortSwigger YouTube: https://www.youtube.com/@PortSwigger"
+        },
+        {
+          "title": "Completion criteria",
+          "body": "Explain every listed risk, trace trust boundaries, interpret safe syntax and synthetic outputs, recommend controls and write a sanitized report."
         }
       ],
       "takeaways": [
@@ -1600,8 +1620,8 @@
         "SSRF and deserialization require careful trust-boundary design.",
         "Evidence must be sanitized and validation must remain within written scope."
       ],
-      "safeActivity": "Given a fictional shopping application design, review sanitized snippets and a role matrix. Identify one issue in output handling, one authorization weakness, one unsafe file workflow, and one session-design gap. For each, write the expected control, non-sensitive evidence, impact, remediation, and regression test. The exercise requires no exploit execution.",
-      "completionCriteria": "You can review a web application's major security control areas, map observations to recognized risk categories, explain safe validation limits, and produce actionable findings using synthetic evidence."
+      "safeActivity": "For a fictional learning portal, review a permission matrix, sanitized response, file workflow, parser configuration and database pseudocode. Produce a trust-boundary diagram, four findings, control recommendations, severity rationale and regression tests. No live target or exploit payload is needed.",
+      "completionCriteria": "Explain every listed risk, trace trust boundaries, interpret safe syntax and synthetic outputs, recommend controls and write a sanitized report."
     },
     {
       "id": "advanced-api-security-assessment",
@@ -1622,44 +1642,68 @@
       "summary": "APIs connect applications, services, and data. This module develops a systematic approach to reviewing REST and GraphQL security controls. It emphasizes authorization, data minimization, safe schema design, token handling, and evidence quality. Exercises use fictional API specifications and synthetic request/response records only.",
       "sections": [
         {
-          "title": "Official curriculum outline",
-          "body": "1. REST & GraphQL API Enumeration\n2. OWASP API Security Top 10\n3. Broken Object / Function Level Authorization (BOLA / BFLA)\n4. API Rate Limiting & Mass Assignment Attacks\n5. JWT Exploitation\n6. Postman / Insomnia for API Testing\n\nOutcome: Run end-to-end offensive assessments on enterprise REST & GraphQL APIs.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
-        },
-        {
-          "title": "1. API inventory and trust boundaries",
-          "body": "An API inventory should record service owner, business purpose, environment, version, data classification, authentication method, consumer, and lifecycle status. Identify public, partner, internal, and administrative interfaces. Review whether documentation matches deployed design using approved records supplied by the owner."
+          "title": "1. API architecture and inventory",
+          "body": "An API is a contract through which software components exchange data and request actions. REST commonly models resources and HTTP operations; GraphQL exposes a typed schema and query interface. Both require identity, authorization, validation, resource governance, monitoring and lifecycle management.\n\nInventory fields: service owner, purpose, environment, version, data classification, consumers, authentication, network exposure, dependencies and retirement date.\n\n```text\nApproved client -> API gateway\nAPI gateway -> API service\nAPI service -> Authorization policy\nAPI service -> (Data store)\nAPI service -> Observability\nAPI service -> Identity provider\n```\n\nA gateway can enforce shared controls, but object ownership and business authorization must also be enforced by the service that understands the data."
         },
         {
           "title": "2. OWASP API Security Top 10",
-          "body": "Use the current OWASP API Security Top 10 as a framework for reviewing object-level authorization, authentication, property-level authorization, resource consumption, function-level authorization, sensitive business flows, server-side request risks, security misconfiguration, inventory management, and unsafe consumption of APIs.\n\nThe list is versioned. Confirm the edition used in a report and explain the actual control failure rather than assigning a category by name alone."
+          "body": "Use the current OWASP API Security Top 10 as a risk framework: object authorization, authentication, property authorization, resource consumption, function authorization, sensitive business flows, SSRF, configuration, inventory management and unsafe API consumption. Confirm the edition and describe the actual control failure."
         },
         {
-          "title": "3. Object and function authorization",
-          "body": "Broken Object Level Authorization (BOLA) occurs when an API fails to verify whether a caller may access a particular object. Broken Function Level Authorization (BFLA) occurs when a caller can invoke a function outside their role or permission.\n\nBuild a fictional matrix with users, roles, object ownership, and allowed actions. Review supplied authorization decisions and identify inconsistent results. Recommend centralized server-side policy checks, deny-by-default behavior, ownership verification, and audit logging. Do not enumerate real identifiers or attempt access to other users' records."
+          "title": "3. BOLA, BFLA and property authorization",
+          "body": "- BOLA: the service fails to verify whether the caller may access a specific object.\n- BFLA: the caller can invoke a function outside their role.\n- Property authorization: the caller can read or change fields outside their permission.\n\n| Identity | Object | Action | Expected |\n|---|---|---|---|\n| learner-A | record-A | read | allow |\n| learner-A | record-B | read | deny |\n| reviewer-A | assigned-record | review | allow |\n| reviewer-A | user-admin | manage | deny |\n\nSecure design uses deny-by-default server checks, ownership verification and auditable decisions. Never enumerate real identifiers or attempt access to other users' records."
         },
         {
-          "title": "4. Property authorization and mass assignment",
-          "body": "Property-level authorization determines which fields a caller may read or change. Mass assignment risk arises when an API binds untrusted input to internal object properties without an explicit allowlist.\n\nReview a fictional schema and separate public, user-editable, server-managed, and sensitive properties. Recommend explicit request/response schemas, field-level authorization, immutable server-managed fields, and tests for unauthorized property changes."
+          "title": "4. Mass assignment and field allowlists",
+          "body": "Define fields callers may set. Role, account status, approval state, owner ID and billing status should be server-managed.\n\n```json\n{\n  \"displayName\": \"Sample Learner\",\n  \"preferredLocale\": \"en\"\n}\n```\n\nSafe pseudocode:\n```text\neditable_fields = [\"displayName\", \"preferredLocale\"]\nvalidated = validate_schema(request_body, editable_fields)\nupdate_profile(current_user.id, validated)\n```\nIllustrative output: VALIDATION_OK; 2 allowed fields; 0 privileged fields accepted. The server determines identity and ownership from trusted context."
         },
         {
-          "title": "5. Resource consumption and business flows",
-          "body": "Rate governance should reflect the cost and sensitivity of an operation. Review quotas, request budgets, pagination limits, concurrency controls, abuse monitoring, and graceful error handling. Sensitive business flows may need additional policy controls, fraud review, or human approval.\n\nUse synthetic traffic summaries and service-level objectives. Do not generate load against real services or attempt to exhaust resources."
+          "title": "5. Resource governance and business flows",
+          "body": "Review per-identity and per-operation quotas, pagination bounds, request-size limits, concurrency, timeouts, retry behavior, cost ceilings and alert ownership. Sensitive workflows may need transaction limits, anomaly review or human approval. Use synthetic usage summaries; do not generate load against real services."
         },
         {
-          "title": "6. REST and GraphQL design review",
-          "body": "For REST, review resource boundaries, methods, status codes, pagination, versioning, error formats, and authorization at each operation. For GraphQL, review schema exposure, resolver authorization, depth and complexity controls, batching limits, error disclosure, and query cost governance.\n\nUse an instructor-provided schema and endpoint catalogue. Identify which controls should be applied at the gateway and which must remain in the application or resolver. API gateways do not replace object-level authorization."
+          "title": "6. REST review",
+          "body": "Review resource boundaries, method semantics, status codes, content types, pagination, versioning, idempotency, caching and error disclosure.\n\n```http\nGET /v1/profile HTTP/1.1\nHost: api.example.test\nAccept: application/json\nAuthorization: Bearer [SYNTHETIC-TOKEN]\n```\nSynthetic response:\n```http\nHTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\n\n{\"id\":\"user-demo-01\",\"displayName\":\"Sample Learner\"}\n```\nA reviewer must still confirm the authenticated principal is entitled to this profile and that only necessary fields are returned."
         },
         {
-          "title": "7. JWT and token lifecycle",
-          "body": "JSON Web Tokens (JWTs) are structured tokens that carry claims. Review issuer, audience, expiry, signing algorithm policy, key rotation, claim validation, transport, storage, and revocation strategy. Do not treat a decoded token as proof that it is trusted; the server must validate its integrity and intended context.\n\nUse synthetic token metadata with no usable secrets. Recommend short and appropriate lifetimes, secure key management, audience restrictions, and monitoring. Never collect, forge, or reuse live tokens."
+          "title": "7. GraphQL review",
+          "body": "Review schema exposure, resolver authorization, field sensitivity, query depth/complexity, pagination, batching, error disclosure, timeouts and query-cost governance.\n\n```text\nGraphQL operation -> Schema validation\nSchema validation -> Depth and cost policy\nDepth and cost policy -> Resolver\nResolver -> Authorization\nAuthorization -> (Data)\n(Data) -> Field filtering\nField filtering -> Response\n```\n\nGateway checks do not replace resolver-level authorization. Use a supplied schema; do not issue broad queries against real services."
         },
         {
-          "title": "8. API client and documentation tools",
-          "body": "Tools such as Postman and Insomnia can organize approved API collections, environment variables, and documentation. Use only instructor-provided endpoints, synthetic accounts, and non-sensitive sample data. Keep secrets out of exported collections and version control. Record collection version, environment, test case, and observed result."
+          "title": "8. JWT and token lifecycle",
+          "body": "JWT claims may include issuer, subject, audience and expiry. Decoding is not validation. The service must verify integrity, allowed algorithms, issuer, audience, expiry, key identity and authorization context. Review key storage/rotation, lifetime, revocation, refresh, storage and log redaction.\n\nSynthetic claim illustration:\n```json\n{\n  \"iss\": \"https://identity.example.test\",\n  \"sub\": \"user-demo-01\",\n  \"aud\": \"learning-api\",\n  \"exp\": \"2030-01-01T00:00:00Z\"\n}\n```\nExpected review: issuer and audience match the intended service; expiry is enforced; signature verification uses a trusted key and permitted algorithm. This is metadata only, not a usable token."
         },
         {
-          "title": "9. Safe assessment checklist",
-          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Inventory | Are all API versions and owners known? | Approved API catalogue |\n| Authentication | Is identity verified consistently? | Design and test records |\n| BOLA | Is object ownership checked server-side? | Synthetic role/object matrix |\n| BFLA | Are functions limited to permitted roles? | Function authorization matrix |\n| Properties | Are sensitive fields restricted? | Schema and response review |\n| Rate governance | Are costly operations bounded? | Policy and synthetic metrics |\n| REST/GraphQL | Are resolvers and operations authorized? | Schema and architecture |\n| JWT | Are claims, keys, and expiry validated? | Token policy summary |\n| Clients | Are collections sanitized and scoped? | Redacted test collection |"
+          "title": "9. Postman and Insomnia hygiene",
+          "body": "Use instructor-provided collections or a local mock server. Use synthetic values, clearly named environments, sanitized exports and no real secrets. Record collection owner, version, target environment, purpose, data classification and cleanup instructions. A configured host is not authorization to test it."
+        },
+        {
+          "title": "10. Safe syntax and output",
+          "body": "Local JSON syntax validation; no network traffic:\n```bash\npython -m json.tool sample-api-response.json\n```\nIllustrative output:\n```json\n{\n    \"id\": \"user-demo-01\",\n    \"displayName\": \"Sample Learner\"\n}\n```\nThis proves JSON syntax only, not authorization or privacy.\n\nOpenAPI contract fragment:\n```yaml\npaths:\n  /v1/profile:\n    get:\n      summary: Read the authenticated user's profile\n      responses:\n        \"200\": { description: Profile returned }\n        \"401\": { description: Authentication required }\n        \"403\": { description: Access not permitted }\n```"
+        },
+        {
+          "title": "Common mistakes",
+          "body": "- Assuming authentication automatically provides object authorization.\n- Relying on UI controls rather than server policy.\n- Serializing internal model fields directly.\n- Treating decoded JWT claims as verified.\n- Applying one rate limit to operations with different costs.\n- Exporting collections containing secrets.\n- Forgetting old API versions."
+        },
+        {
+          "title": "Practical assessment",
+          "body": "Review a fictional learning-platform OpenAPI excerpt, GraphQL schema, synthetic responses, role/object matrix, token policy and usage summary. Deliver an inventory, BOLA/BFLA/property review, rate-governance assessment, token lifecycle review and remediation report."
+        },
+        {
+          "title": "Report template",
+          "body": "API/version/owner; approved environment; operation/object/identity; expected decision; sanitized evidence; data classification; impact; category/severity; limitations; remediation owner/date; regression test."
+        },
+        {
+          "title": "Knowledge check",
+          "body": "1. Differentiate BOLA, BFLA and property authorization.\n2. Why must each resolver enforce authorization?\n3. What makes an API operation expensive?\n4. Why is JWT decoding not validation?\n5. Which fields should be server-managed?\n6. What must be removed before sharing a collection?"
+        },
+        {
+          "title": "Learning resources",
+          "body": "- OWASP API Security: https://owasp.org/www-project-api-security/\n- OWASP API Top 10: https://owasp.org/API-Security/\n- OpenAPI Specification: https://spec.openapis.org/oas/latest.html\n- GraphQL Learn: https://graphql.org/learn/\n- JWT RFC 7519: https://www.rfc-editor.org/rfc/rfc7519\n- Postman Learning Center: https://learning.postman.com/\n- Insomnia docs: https://docs.insomnia.rest/\n- Postman YouTube: https://www.youtube.com/@Postman\n- OWASP YouTube: https://www.youtube.com/@OWASPGLOBAL"
+        },
+        {
+          "title": "Completion criteria",
+          "body": "Review API inventory and schemas, explain authorization boundaries, interpret safe examples, evaluate token/rate policies and report with synthetic evidence."
         }
       ],
       "takeaways": [
@@ -1669,8 +1713,8 @@
         "JWT validation is about trust and context, not merely decoding.",
         "API collections must not contain real secrets or uncontrolled targets."
       ],
-      "safeActivity": "Review a fictional learning-platform API specification with learner, instructor, and administrator roles. Examine synthetic response records and a property schema. Identify an object-authorization inconsistency, an overexposed field, and a missing resource limit. Write remediation and regression tests without sending requests to a live API.",
-      "completionCriteria": "You can assess an API inventory, interpret authorization matrices, review REST and GraphQL control designs, evaluate token policies, and report API risks using synthetic evidence."
+      "safeActivity": "Review a fictional learning-platform OpenAPI excerpt, GraphQL schema, synthetic responses, role/object matrix, token policy and usage summary. Deliver an inventory, BOLA/BFLA/property review, rate-governance assessment, token lifecycle review and remediation report.",
+      "completionCriteria": "Review API inventory and schemas, explain authorization boundaries, interpret safe examples, evaluate token/rate policies and report with synthetic evidence."
     },
     {
       "id": "advanced-network-security-assessment",
@@ -1691,40 +1735,64 @@
       "summary": "This module builds on Network Security Foundations with a deeper review of enterprise network design and control effectiveness. It covers reconnaissance concepts, service inventory, segmentation, remote access, network monitoring, and reporting. It does not teach intrusion, service exploitation, or evasion of security monitoring. All evidence is pre-generated or provided by an instructor for an isolated lab.",
       "sections": [
         {
-          "title": "Official curriculum outline",
-          "body": "1. Network Reconnaissance & Enumeration\n2. Service & Version Exploitation\n3. VPN & VLAN Attacks\n4. Nmap Advanced Scanning Techniques\n5. Firewall & IDS/IPS Evasion\n6. Metasploit Framework — Enterprise Usage\n\nOutcome: Map enterprise networks, evade perimeter defences and exploit exposed services.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+          "title": "1. Scope and authorization",
+          "body": "Confirm written permission, exact assets/ranges, allowed evidence, methods, time windows, rate limits, exclusions, emergency contacts and stop conditions. Reachability is not authorization. Each asset needs an owner and business purpose."
         },
         {
-          "title": "1. Network assessment planning",
-          "body": "Confirm written authorization, exact network ranges and assets, allowed assessment methods, time windows, rate limits, exclusions, emergency contacts, and stop conditions. Verify that the inventory is current and that each asset has an owner. Do not infer permission from network reachability."
+          "title": "2. Network architecture and trust boundaries",
+          "body": "Review user, server, management, guest, production, development and cloud zones. Document required flows, allowed identities/devices and exception owners.\n\n```text\nUser zone -> Policy boundary\nPolicy boundary -> Application zone\nApplication zone -> Policy boundary\nPolicy boundary -> Data zone\nAdmin workstation -> Management zone\nManagement zone -> Application zone\nManagement zone -> Data zone\nMonitoring -> Application zone\nMonitoring -> Data zone\n```\n\nA diagram is a hypothesis until reconciled with the owner's approved routing and policy records."
         },
         {
-          "title": "2. Reconnaissance and enumeration concepts",
-          "body": "Reconnaissance is the process of building an understanding of an approved environment. In a professional review, use owner-provided diagrams, asset inventories, DNS records, service catalogues, and sanitized scanner reports. Enumeration results should be reconciled with asset ownership and expected business purpose.\n\nRecord source, timestamp, confidence, and limitations. Do not scan public address ranges or attempt to identify or access unrelated systems."
+          "title": "3. Reconnaissance as inventory work",
+          "body": "Use approved asset inventories, diagrams, DNS/DHCP summaries and sanitized service reports. Record source, timestamp, confidence and limitations. A service banner alone does not prove a vulnerability; vendor backports and configuration context matter.\n\nInventory fields: asset ID, owner, purpose, zone, service, version evidence, exposure, support status and review date. Unknown assets go to the owner for reconciliation."
         },
         {
-          "title": "3. Service and version assurance",
-          "body": "Services should have an owner, business purpose, supported version, secure configuration baseline, and monitoring plan. Review approved inventory and vendor lifecycle records to identify unnecessary, unsupported, or unexpectedly exposed services. A version string alone does not prove that a vulnerability is present; vendor backports and configuration context matter."
+          "title": "4. Service and version assurance",
+          "body": "Review necessity, owner, supported version, baseline, patch status and monitoring. Compare findings with authoritative vendor advisories. Separate confirmed configuration weakness from uncertain version evidence.\n\n| Asset | Service | Owner | Lifecycle | Review |\n|---|---|---|---|---|\n| APP-DEMO-01 | HTTPS app | Digital team | Supported | Baseline |\n| FILE-DEMO-02 | File service | IT ops | Review due | Confirm need |\n| LEGACY-DEMO-03 | Legacy service | Unknown | Unsupported | Escalate |\n\nThese are fictional records, not discovered hosts."
         },
         {
-          "title": "4. Segmentation, VLANs, and VPN",
-          "body": "VLANs provide logical network separation, while firewall and routing policy determine which communication is permitted. Review zone diagrams, approved flow matrices, rule ownership, and exception expiry. VPN reviews should consider identity assurance, device posture, strong authentication, access scope, logging, and deprovisioning.\n\nUse a fictional network diagram and communication matrix. Identify flows that lack a business owner or documented purpose. Do not attempt to cross network boundaries or access remote systems."
+          "title": "5. VLAN, segmentation and firewall policy",
+          "body": "VLANs provide logical Layer-2 separation; routing and firewall rules determine permitted communication. Review zone purpose, approved source/destination/service flows, rule owner, justification, expiry, duplicates, unused exceptions and logs.\n\n| Source | Destination | Required flow | Decision |\n|---|---|---|---|\n| User | Application | HTTPS | Allow |\n| User | Database | Direct DB access | Deny |\n| Application | Database | Approved DB service | Allow |\n| Guest | Management | Any | Deny |\n\nDo not attempt to cross a boundary. Review policy exports supplied by the owner."
         },
         {
-          "title": "5. Firewall and IDS/IPS control validation",
-          "body": "Assess whether firewall rules are least-privilege, documented, reviewed, and time-bounded. Review IDS/IPS coverage, alert ownership, logging quality, and change governance. A control validation exercise should use benign, pre-approved test events or simulated telemetry—not techniques intended to bypass detection.\n\nDocument expected alerts, observed alert records, control gaps, and remediation. Do not teach or perform firewall or IDS/IPS evasion."
+          "title": "6. VPN and remote access",
+          "body": "A VPN protects a remote connection but does not mean the user should reach every internal service. Review MFA, device posture, endpoint health, access scope, session duration, third-party access, logs and deprovisioning. Require an owner, periodic review and emergency revocation path."
         },
         {
-          "title": "6. Network tool literacy",
-          "body": "Nmap and similar inventory tools can produce information about approved lab assets. Enterprise teams should understand authorization, safe profiles, rate limits, output interpretation, false positives, and evidence handling. Metasploit is a framework with powerful capabilities; this curriculum limits discussion to governance, lab safety, tool-risk awareness, and how organizations control its use. No exploit modules, payloads, or operational instructions are included."
+          "title": "7. Firewall and IDS/IPS effectiveness",
+          "body": "Review rule ownership, sensor coverage, alert routing, time synchronization, retention, false-positive handling and incident ownership. Validate monitoring with benign approved test events or simulated logs. Record expected event, timestamp, sensor, alert outcome and owner. Evasion is out of scope; focus on coverage and defensive improvements."
         },
         {
-          "title": "7. Risk analysis and reporting",
-          "body": "Prioritize findings based on exposure, asset criticality, business dependency, service necessity, patch status, control coverage, and confidence. Separate a confirmed configuration weakness from a speculative path. Include owner, remediation, change window, and retest criteria."
+          "title": "8. Nmap and Metasploit tool literacy",
+          "body": "Nmap is used for network discovery and service inventory. Output depends on approved scope, timing, network path and configuration; this course teaches interpretation of sanitized reports, not scan commands. Metasploit is a powerful testing framework; enterprise governance should define approved users, isolated lab ranges, change windows, logging, version control and stop conditions. No modules, payloads or exploit workflows are included."
         },
         {
-          "title": "8. Safe review checklist",
-          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Scope | Are all assessed ranges and assets approved? | Signed scope |\n| Inventory | Are services owned and expected? | Asset/service catalogue |\n| Versions | Are versions supported and maintained? | Vendor lifecycle evidence |\n| Segmentation | Are permitted flows documented? | Zone and flow matrix |\n| VPN | Are remote users and devices governed? | Access policy |\n| Firewall | Are rules necessary and reviewed? | Rule review record |\n| IDS/IPS | Are benign test events visible to monitoring? | Synthetic event records |\n| Reporting | Are findings prioritized and assigned? | Risk register |"
+          "title": "9. Safe syntax and sample output",
+          "body": "Local file filtering only; no network traffic:\n```bash\ngrep -E \"APP-DEMO|FILE-DEMO|LEGACY-DEMO\" approved-inventory.txt\n```\nIllustrative output:\n```text\nAPP-DEMO-01,application,owner=digital,support=supported\nFILE-DEMO-02,file-service,owner=it-ops,review=due\nLEGACY-DEMO-03,legacy,owner=unknown,support=unsupported\n```\nInterpretation: follow up on review and ownership/support. This does not prove reachability or vulnerability.\n\nExample policy record:\n```yaml\nrule_id: FLOW-APP-DB-01\nsource_zone: application\ndestination_zone: data\nservice: approved-database-service\ndecision: allow\nowner: platform-team\nreview_date: 2026-12-01\nexpires: 2027-03-01\n```\nCheck business need, owner, expiry and match with approved policy."
+        },
+        {
+          "title": "Common mistakes",
+          "body": "- Treating reachability as permission.\n- Treating a banner as confirmed vulnerability.\n- Believing VLANs alone provide segmentation.\n- Assuming VPN means unrestricted access.\n- Ignoring firewall rule expiry and ownership.\n- Confusing alert volume with detection effectiveness."
+        },
+        {
+          "title": "Practical assessment",
+          "body": "Use a fictional diagram, service inventory, zone flow matrix, VPN policy, firewall records and simulated IDS/IPS events. Identify ownerless assets, unsupported services, unjustified flows and monitoring gaps. Prepare remediation and retest criteria."
+        },
+        {
+          "title": "Report template",
+          "body": "Network owner/scope; asset/zone/purpose; expected control; evidence source; impact/confidence; severity; remediation owner/date; retest evidence."
+        },
+        {
+          "title": "Knowledge check",
+          "body": "1. Why is reachability not authorization?\n2. How do VLANs differ from firewall rules?\n3. Why does VPN not imply universal access?\n4. What limits service-version evidence?\n5. What makes a benign monitoring test useful?\n6. Which fields make a firewall exception accountable?"
+        },
+        {
+          "title": "Learning resources",
+          "body": "- NIST SP 800-115: https://csrc.nist.gov/pubs/sp/800/115/final\n- NIST Firewall Guidelines: https://csrc.nist.gov/pubs/sp/800/41/r1/final\n- CISA Cybersecurity Performance Goals: https://www.cisa.gov/cross-sector-cybersecurity-performance-goals\n- Nmap reference (concepts/output): https://nmap.org/book/man.html\n- Cisco Networking Academy: https://www.netacad.com/\n- Greenbone docs: https://greenbone.github.io/docs/\n- NIST YouTube: https://www.youtube.com/@NIST\n- Cisco YouTube: https://www.youtube.com/@Cisco"
+        },
+        {
+          "title": "Completion criteria",
+          "body": "Interpret approved network records, explain service/segmentation controls, review VPN/firewall/monitoring governance and report without accessing live systems."
         }
       ],
       "takeaways": [
@@ -1734,8 +1802,8 @@
         "Firewall and IDS/IPS effectiveness can be reviewed with benign test events.",
         "Tool output requires context and does not justify unauthorized activity."
       ],
-      "safeActivity": "Use a fictional three-zone enterprise diagram with a sanitized service inventory, firewall rule review, and simulated IDS/IPS events. Identify undocumented flows, stale exceptions, unsupported service records, and monitoring ownership gaps. Prepare a remediation plan and expected evidence for a future approved retest.",
-      "completionCriteria": "You can interpret network evidence, review service and segmentation controls, assess monitoring coverage using synthetic events, and produce a prioritized network security report."
+      "safeActivity": "Use a fictional diagram, service inventory, zone flow matrix, VPN policy, firewall records and simulated IDS/IPS events. Identify ownerless assets, unsupported services, unjustified flows and monitoring gaps. Prepare remediation and retest criteria.",
+      "completionCriteria": "Interpret approved network records, explain service/segmentation controls, review VPN/firewall/monitoring governance and report without accessing live systems."
     },
     {
       "id": "advanced-android-application-security-assessment",
@@ -1756,36 +1824,60 @@
       "summary": "This module extends Android Security Foundations into a structured mobile application review. It covers package structure, component exposure, data protection, communication, build assurance, and analysis evidence. Use only an instructor-provided test build and synthetic profile. Do not inspect another person's device, bypass device protections, or access real private data.",
       "sections": [
         {
-          "title": "Official curriculum outline",
-          "body": "1. Android Architecture & APK Structure\n2. Insecure Data Storage & Communication\n3. Root Detection & SSL Pinning Bypass\n4. Static & Dynamic Analysis\n5. Reverse Engineering with JADX / Frida\n6. Mobile Security Testing Framework (MobSF)\n\nOutcome: Reverse-engineer APKs and exploit mobile client-side vulnerabilities.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
-        },
-        {
           "title": "1. Android architecture and APK structure",
-          "body": "Understand the Android application package (APK), manifest, resources, bytecode, native libraries, signing metadata, and bundled dependencies. The manifest describes components, permissions, and application configuration. A review should compare declarations with documented feature requirements and identify unnecessary exposure."
+          "body": "Android apps run in an application sandbox and interact with platform services through defined components and APIs. An APK contains compiled code, resources, manifest metadata, assets, native libraries and signing information. Establish package version, source/build provenance and signing identity before interpreting findings.\n\n```text\nActivities and UI -> Application logic\nApplication logic -> Android platform services\nApplication logic -> Network client\nApplication logic -> (App-private storage)\nManifest and permissions -> Android OS policy\nAndroid OS policy -> Activities and UI\nAndroid OS policy -> (App-private storage)\nNetwork client -> Approved backend\n```"
         },
         {
-          "title": "2. Component and permission review",
-          "body": "Review activities, services, broadcast receivers, content providers, exported components, intent filters, and permission requirements. Each component should have a documented purpose and an access policy appropriate to its function. Permissions should be minimal, justified, and requested at the appropriate time.\n\nUse a supplied manifest summary and component inventory. Do not interact with unknown applications or attempt to invoke protected components."
+          "title": "2. Manifest and component review",
+          "body": "The manifest declares components, permissions, intent filters and SDK compatibility. Review whether each declaration is necessary. Check exported components, backup settings, cleartext traffic policy, debug flags and deep-link configuration.\n\n```xml\n<manifest>\n  <uses-permission android:name=\"android.permission.INTERNET\" />\n  <application android:allowBackup=\"false\"\n               android:usesCleartextTraffic=\"false\">\n    <activity android:name=\".ProfileActivity\"\n              android:exported=\"false\" />\n  </application>\n</manifest>\n```\nExpected interpretation: network permission is declared, backup is disabled in this example, cleartext traffic is disallowed and the activity is not exported. Actual requirements depend on app behavior and OS version.\n\nReview activities, services, receivers and content providers. For each, document purpose, external reachability, permission, caller assumptions, input validation and audit behavior. Deep links must validate expected schemes, hosts, paths and parameters."
         },
         {
-          "title": "3. Local data storage and communication",
-          "body": "Trace synthetic data through collection, processing, local storage, backups, logs, network transport, and deletion. Sensitive data should use platform-supported protections and be minimized. Secure transport, service identity validation, and server-side authorization remain important even when a mobile client has its own login screen.\n\nReview whether credentials, tokens, or personal records could appear in logs, screenshots, clipboard content, notifications, analytics, or backups."
+          "title": "3. Permissions and privacy",
+          "body": "Request only permissions needed for a feature. Prefer platform pickers or narrow APIs where possible. Trace personal data from collection through processing, storage, backup, logs, analytics, sharing, retention and deletion. Sensitive values should not appear in logs, clipboard, notifications, screenshots or crash reports.\n\nA privacy review records data element, purpose, collection point, storage, recipients, retention, deletion, support access and test evidence. Use synthetic values only."
         },
         {
-          "title": "4. Authentication, trust, and platform protections",
-          "body": "Evaluate how the app relies on the operating system and backend for identity and access decisions. Client-side checks can improve user experience but cannot replace server authorization. Review session expiry, account recovery, biometric integration policy, and secure handling of deep links.\n\nRoot detection and certificate pinning are specialized defense-in-depth controls. Review their documented purpose, failure behavior, maintainability, and compatibility with approved enterprise testing. This module discusses their security role and limitations only; it does not provide bypass procedures."
+          "title": "4. Local storage and network communication",
+          "body": "Review storage protections, backup policy, token handling, HTTPS, certificate validation, hostname verification, API authentication and error handling. A mobile client is not a trusted authorization boundary; the backend must authorize every sensitive action.\n\nCertificate pinning is defense-in-depth with operational trade-offs such as certificate rotation and recovery. Review threat model, update strategy, monitoring and support process. Do not bypass pinning or device protections."
         },
         {
-          "title": "5. Static and dynamic analysis",
-          "body": "Static analysis reviews an application package or source without executing the app. Dynamic analysis observes behavior in a controlled test environment. Both have limitations: static analysis may miss runtime behavior, while dynamic analysis only covers exercised paths and the configured test environment.\n\nJADX can help reviewers understand decompiled application structure; Frida is an instrumentation framework with powerful capabilities; MobSF supports mobile application security analysis. In EOSP, tool use is limited to instructor-approved sample artifacts and documented reports. No hooks, bypass scripts, or instructions for altering a real app are provided."
+          "title": "5. Authentication, biometrics and device integrity",
+          "body": "Review sign-in, recovery, MFA, biometric prompts, session expiry, logout and device changes. Use supported platform biometric interfaces; the app must not access reusable biometric data. A local biometric prompt does not replace server authorization.\n\nRoot/device-integrity signals can inform risk decisions but are not absolute proof. Review false positives, privacy, appeal paths and server policy. No bypass procedure is provided."
         },
         {
-          "title": "6. Build integrity and dependencies",
-          "body": "Review source-to-build traceability, signing identity, dependency inventory, supported library versions, release configuration, and update delivery. Debug settings and test endpoints should not unintentionally ship in production. Signing keys and release credentials must remain protected."
+          "title": "6. Static and dynamic analysis",
+          "body": "Static analysis reviews package/source without running the app. Dynamic analysis observes behavior in a controlled emulator/device. Static review may miss runtime behavior; dynamic review covers only exercised workflows and that environment.\n\n- JADX: assists inspection of decompiled code and resources.\n- MobSF: supports mobile app analysis and report generation.\n- Frida: dynamic instrumentation framework; this course covers its role, governance and report interpretation only, not hooks or scripts.\n\nTool output is a lead, not proof. Record version, artifact hash, configuration and limitations."
         },
         {
-          "title": "7. Safe review checklist",
-          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Package | Is the APK version and signing context known? | Build metadata |\n| Manifest | Are components and permissions justified? | Manifest summary |\n| Components | Are exposed components protected? | Component inventory |\n| Storage | Is sensitive data protected and minimized? | Data-flow diagram |\n| Transport | Is communication protected and server-authorized? | Architecture and config review |\n| Platform | Are deep links and platform integrations constrained? | Design notes |\n| Analysis | Are tool results interpreted with limitations? | Sanitized reports |\n| Dependencies | Are libraries supported and tracked? | Dependency inventory |"
+          "title": "7. Build integrity and dependencies",
+          "body": "Review source-to-build traceability, pipeline permissions, signing identity, release channel, dependency versions, software bill of materials, debug configuration and update delivery. Protect signing keys and build credentials. Ensure test endpoints and verbose logging are not shipped."
+        },
+        {
+          "title": "8. Safe syntax and sample output",
+          "body": "Local XML well-formedness check on a supplied manifest copy:\n```bash\nxmllint --noout sample-manifest.xml\n```\nIllustrative output: no output; exit status 0. This proves XML syntax only, not secure permissions or component policy.\n\nSynthetic report:\n```text\nArtifact: training-app-demo.apk\nManifest review: complete\nPermissions: 3 declared / 1 requires justification\nExported components: 1 reviewed / policy evidence pending\nSecrets: none confirmed in supplied sample\nDependencies: 2 require lifecycle review\n```\nThis is teaching data, not a real scan result. Request supporting evidence for each line."
+        },
+        {
+          "title": "Common mistakes",
+          "body": "- Treating successful installation as proof of security.\n- Assuming hidden UI elements are protected.\n- Trusting client-side roles instead of backend authorization.\n- Logging tokens or personal data.\n- Treating root detection or pinning as complete security.\n- Treating static/dynamic reports as confirmed without review.\n- Forgetting signing-key and dependency governance."
+        },
+        {
+          "title": "Practical assessment",
+          "body": "Review a supplied manifest, component inventory, data-flow diagram, dependency report and sanitized MobSF summary. Identify unnecessary permissions, an exported component needing policy, sensitive debug logging and an outdated dependency. Recommend privacy-preserving fixes and regression checks."
+        },
+        {
+          "title": "Report template",
+          "body": "App/version/package/build; authorized artifact; component/data flow; expected control; sanitized evidence; tool limitations; impact; severity; owner/date; retest."
+        },
+        {
+          "title": "Knowledge check",
+          "body": "1. What does the manifest describe?\n2. Why does an exported component need a policy?\n3. Why is client-side authorization insufficient?\n4. What are static and dynamic analysis limitations?\n5. Why is pinning defense-in-depth?\n6. Which data must never appear in logs?"
+        },
+        {
+          "title": "Learning resources",
+          "body": "- Android Security: https://developer.android.com/privacy-and-security\n- App manifest: https://developer.android.com/guide/topics/manifest/manifest-intro\n- OWASP MAS: https://mas.owasp.org/\n- OWASP MASVS: https://mas.owasp.org/MASVS/\n- JADX: https://github.com/skylot/jadx\n- MobSF docs: https://mobsf.github.io/docs/\n- Android Developers YouTube: https://www.youtube.com/@AndroidDevelopers\n- OWASP YouTube: https://www.youtube.com/@OWASPGLOBAL"
+        },
+        {
+          "title": "Completion criteria",
+          "body": "Explain APK structure, review manifest/components, trace sensitive data, interpret sanitized reports and write a privacy-conscious assessment."
         }
       ],
       "takeaways": [
@@ -1795,8 +1887,8 @@
         "Static and dynamic tools provide evidence, not certainty.",
         "Mobile testing must respect privacy and use approved builds."
       ],
-      "safeActivity": "Review an instructor-provided sample manifest, dependency report, and fictional data-flow diagram. Identify unnecessary permissions, an exported component lacking a documented policy, a sensitive field appearing in a debug log, and an outdated dependency. Write remediation recommendations and a regression checklist.",
-      "completionCriteria": "You can review an authorized Android build's architecture, permissions, data flows, and dependencies, interpret sanitized tool output, and report mobile security risks responsibly."
+      "safeActivity": "Review a supplied manifest, component inventory, data-flow diagram, dependency report and sanitized MobSF summary. Identify unnecessary permissions, an exported component needing policy, sensitive debug logging and an outdated dependency. Recommend privacy-preserving fixes and regression checks.",
+      "completionCriteria": "Explain APK structure, review manifest/components, trace sensitive data, interpret sanitized reports and write a privacy-conscious assessment."
     },
     {
       "id": "advanced-infrastructure-security-assessment",
@@ -1818,36 +1910,64 @@
       "summary": "This module develops an evidence-led approach to reviewing enterprise infrastructure. It covers reconnaissance as an inventory activity, common service assurance, vulnerability scanning, privilege boundaries, and client reporting. It does not teach unauthorized access, privilege escalation procedures, or exploitation of exposed services. Use fictional inventories, sanitized scan reports, and instructor-approved isolated environments.",
       "sections": [
         {
-          "title": "Official curriculum outline",
-          "body": "1. Infrastructure Reconnaissance\n2. Exploitation of Common Enterprise Services\n3. Report Writing for Enterprise Clients\n4. Vulnerability Scanning (Nessus / OpenVAS)\n5. Privilege Escalation Techniques\n\nOutcome: Breach external infrastructure and deliver client-ready VAPT reports.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+          "title": "1. Scope and infrastructure inventory",
+          "body": "Infrastructure includes compute, operating systems, identity services, databases, network devices, storage, backup, monitoring and cloud-connected services. Confirm written authorization, exact assets, owner, environment, allowed evidence, exclusions, change windows and stop conditions.\n\nInventory fields: asset ID, owner, business purpose, platform, service, version evidence, zone, data classification, dependencies, support status and review date. Unknown assets are escalated to owners."
         },
         {
-          "title": "1. Infrastructure scope and inventory",
-          "body": "Confirm written approval, asset ownership, environment, network zone, business purpose, exclusions, and change restrictions. An infrastructure inventory should include operating system and service versions, support status, data classification, dependencies, and accountable owners.\n\nReconcile discrepancies with the asset owner. An unknown host or service is not permission to investigate it."
-        },
-        {
-          "title": "2. Common enterprise service assurance",
-          "body": "Organizations rely on identity, directory, file, database, remote administration, name resolution, web, backup, and monitoring services. Review whether each service is necessary, supported, securely configured, monitored, and owned. Use architecture records, configuration baselines, vendor advisories, and sanitized assessment reports."
+          "title": "2. Common enterprise services",
+          "body": "Review identity/directory, DNS, DHCP, file, database, remote administration, web, backup, endpoint management and monitoring services. Establish business purpose, owner, supported version, authentication, baseline, exposure, logging, backup and change history. A banner alone does not prove a vulnerability."
         },
         {
           "title": "3. Vulnerability scanning and validation",
-          "body": "Nessus and OpenVAS/Greenbone can help identify candidate vulnerabilities and configuration concerns. Scanner output can contain false positives, duplicates, stale version information, and findings that do not apply because of vendor backports or compensating controls.\n\nA responsible workflow:\n1. Confirm that the scan source and assets were approved.\n2. Review scanner version, policy, date, and coverage limitations.\n3. Match each finding to an authoritative asset and software record.\n4. Compare the result with vendor guidance and approved configuration evidence.\n5. Record confidence and unresolved questions.\n6. Assign remediation to the owner.\n7. Verify the fix through an approved change and retest process.\n\nDo not scan public systems or change scanner settings to avoid detection. Do not treat a scanner severity as the final business priority."
+          "body": "Nessus and Greenbone/OpenVAS identify candidate vulnerabilities and configuration concerns. Reports may contain false positives, duplicates, stale information or findings inapplicable due to vendor backports or compensating controls.\n\n```text\nApproved inventory -> Authorized scan evidence\nAuthorized scan evidence -> Deduplicate and triage\nDeduplicate and triage -> Match exact asset and build\nMatch exact asset and build -> Check vendor advisory and configuration\nCheck vendor advisory and configuration -> F\nF -> Risk and owner assignment\nF -> Record uncertainty\nRisk and owner assignment -> Approved remediation\nApproved remediation -> Retest\n```\n\nReview scanner version, policy, date, coverage, exclusions and references. Match the exact asset and software build. Confirm with vendor advisories and approved configuration evidence. Record confidence and unresolved questions. A scanner severity is not the final business priority."
         },
         {
-          "title": "4. Privilege boundaries and administrative controls",
-          "body": "Review the design of privileged access rather than attempting to obtain elevated access. Examine role definitions, separate administrator identities, just-in-time approval, multi-factor authentication, service account ownership, credential vaulting policy, access reviews, and audit trails.\n\nUse a fictional role matrix to identify excessive standing privileges, shared identities, unowned service accounts, and missing review dates. Recommend least privilege, separation of duties, monitored administrative paths, and time-bounded access."
+          "title": "4. Nessus/Greenbone report interpretation",
+          "body": "Useful fields include asset, plugin/check ID, title, severity, evidence, affected software, reference, timestamp and remediation. Ask: is the asset in scope? Is the software version exact? Does the vendor advisory apply? Are there backports or compensating controls? Is the finding duplicated? Is the recommended fix supported?\n\n| Field | Synthetic example |\n|---|---|\n| Asset | APP-DEMO-01 |\n| Finding | Unsupported component version |\n| Scanner severity | High (estimate) |\n| Evidence | Version record dated 2026-11-30 |\n| Confidence | Medium; backport not checked |\n| Owner | Application platform |\n| Next step | Verify vendor advisory |\n\nDo not call this confirmed until the exact build and patch status are checked."
         },
         {
-          "title": "5. Patch, configuration, and recovery assurance",
-          "body": "Compare systems with approved baselines and vendor lifecycle information. Review patch exceptions, change records, maintenance windows, rollback plans, backups, restore tests, and security monitoring. A configuration deviation should be evaluated for approval, duration, exposure, and compensating controls."
+          "title": "5. Privilege boundaries and administration",
+          "body": "Review separate admin identities, role design, just-in-time approval, MFA, service-account ownership, credential vaulting, access reviews, privileged session records, emergency access and deprovisioning.\n\n| Identity | Standing privilege | Business need | Review |\n|---|---|---|---|\n| ops-user-A | Standard operator | Daily operations | Current |\n| svc-backup-demo | Backup service | Backup job only | Owner missing |\n| admin-demo-A | Domain administrator | Approved duties | Review due |\n\nRecommend least privilege, separation of duties, time-bounded access, managed service identities, rotation, monitoring and break-glass governance. This is an access-design review, not an attempt to obtain elevated access."
         },
         {
-          "title": "6. Enterprise reporting",
-          "body": "A client-ready report should include executive summary, scope, methodology, coverage, limitations, risk-ranked findings, affected asset identifiers, sanitized evidence, remediation owners, target dates, and retest status. Separate confirmed issues from observations and recommendations. Never include secrets, personal data, or unnecessary internal details."
+          "title": "6. Patch and configuration governance",
+          "body": "Compare systems with approved baselines and vendor lifecycle data. Review patch exceptions, change approvals, maintenance windows, rollback plans, emergency patch process, configuration drift and end-of-life assets. Every exception needs reason, owner, risk acceptance, compensating controls, expiry and review cadence."
         },
         {
-          "title": "7. Safe review checklist",
-          "body": "| Area | Review question | Evidence |\n|---|---|---|\n| Inventory | Are assets owned and classified? | Approved asset register |\n| Services | Are services necessary and supported? | Service catalogue |\n| Scanning | Is the scanner output current and in scope? | Sanitized scan report |\n| Validation | Does the advisory apply to the exact asset? | Vendor and version evidence |\n| Privilege | Are administrative rights limited and reviewed? | Role matrix |\n| Patch | Are changes approved and verified? | Change record |\n| Recovery | Are backups protected and restore-tested? | Recovery evidence |\n| Reporting | Are owners and retest criteria assigned? | Remediation tracker |"
+          "title": "7. Backup and recovery assurance",
+          "body": "Review backup scope, encryption, access separation, immutability where appropriate, retention, monitoring and restore testing. A successful backup job does not prove recoverability. Request evidence from approved restore exercises and confirm recovery access is controlled."
+        },
+        {
+          "title": "8. Safe syntax and sample output",
+          "body": "Local file filtering only; no infrastructure contact:\n```bash\ngrep -i \"unsupported\" approved-asset-inventory.csv\n```\nIllustrative output:\n```text\nLEGACY-DEMO-03,owner=unknown,status=unsupported,last_review=2026-10-01\n```\nInterpretation: ownership and lifecycle need escalation. It does not prove reachability or exploitability.\n\nExample remediation record:\n```yaml\nfinding_id: INFRA-2026-014\nasset: APP-DEMO-01\nowner: application-platform\naction: verify_vendor_patch_and_update\npriority: high\ntarget_date: 2027-01-15\nretest_required: true\nevidence_classification: sanitized\n```\nExpected tracking record includes owner, action, priority, date and retest."
+        },
+        {
+          "title": "9. Enterprise reporting",
+          "body": "Include executive summary, scope, methodology, coverage, exclusions, limitations, prioritized findings, sanitized evidence, owners, target dates, retest criteria and residual risk. Separate confirmed vulnerabilities from observations. Never include passwords, tokens, private keys or unnecessary personal data."
+        },
+        {
+          "title": "Common mistakes",
+          "body": "- Treating scanner severity as final business risk.\n- Not checking exact package/build or vendor backports.\n- Reporting without asset owner or business impact.\n- Ignoring duplicate and stale results.\n- Treating a job title as proof of appropriate access.\n- Leaving privilege exceptions without expiry.\n- Assuming backup success proves restore capability."
+        },
+        {
+          "title": "Practical assessment",
+          "body": "Review a fictional asset register, sanitized scanner report, vendor advisory, privileged-role matrix, patch exceptions and backup test summary. Reconcile inventory, classify confirmed/unconfirmed findings, review privilege governance, plan remediation and produce a client-ready report."
+        },
+        {
+          "title": "Report template",
+          "body": "Authorization/scope; asset ID/owner/purpose; scanner source/version/date/policy; exact software/build; validation/confidence; business impact; severity; remediation/compensating control; owner/date; retest/closure."
+        },
+        {
+          "title": "Knowledge check",
+          "body": "1. Why can scanners produce false positives?\n2. Why match findings to exact assets and builds?\n3. What makes a privilege exception accountable?\n4. Why is standing admin access risky?\n5. What evidence proves backup restore capability?\n6. What should a client report exclude?"
+        },
+        {
+          "title": "Learning resources",
+          "body": "- NIST Enterprise Patch Management: https://csrc.nist.gov/pubs/sp/800/40/r4/final\n- NIST SP 800-53: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final\n- CISA KEV Catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog\n- Tenable docs: https://docs.tenable.com/\n- Greenbone docs: https://greenbone.github.io/docs/\n- CIS Controls: https://www.cisecurity.org/controls\n- Tenable YouTube: https://www.youtube.com/@TenableSecurity\n- Greenbone YouTube: https://www.youtube.com/@GreenboneNetworks"
+        },
+        {
+          "title": "Completion criteria",
+          "body": "Interpret sanitized scan evidence, validate findings, review privilege and patch governance, prioritize remediation and prepare an enterprise report."
         }
       ],
       "takeaways": [
@@ -1857,8 +1977,8 @@
         "Patch and configuration changes require approval and verification.",
         "Reporting must be clear, sanitized, and actionable."
       ],
-      "safeActivity": "Use a fictional enterprise inventory with sanitized Nessus/OpenVAS-style findings, vendor advisory summaries, role records, and patch status. Deduplicate findings, identify unsupported assets, flag excessive privileges in the role matrix, and create a prioritized remediation plan. No scanning or access to real systems is required.",
-      "completionCriteria": "You can interpret infrastructure inventories and sanitized scan reports, evaluate privilege and patch governance, prioritize remediation, and prepare an evidence-based enterprise assessment report."
+      "safeActivity": "Review a fictional asset register, sanitized scanner report, vendor advisory, privileged-role matrix, patch exceptions and backup test summary. Reconcile inventory, classify confirmed/unconfirmed findings, review privilege governance, plan remediation and produce a client-ready report.",
+      "completionCriteria": "Interpret sanitized scan evidence, validate findings, review privilege and patch governance, prioritize remediation and prepare an enterprise report."
     }
   ]
 }
