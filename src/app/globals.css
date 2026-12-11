@@ -710,7 +710,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .term-command{margin-top:24px!important}.term-cursor{color:#b6ff45;animation:terminal-blink 1s steps(2,start) infinite}
 .term-status-line{display:flex;flex-wrap:wrap;gap:8px 13px;margin-top:25px;padding-top:14px;border-top:1px solid #293829;color:#75866e;font-size:9px}.term-status-line strong{color:#c5ff81;font-weight:700}
 @keyframes terminal-blink{to{visibility:hidden}}
-.hack-metrics{display:grid;grid-template-columns:repeat(4,1fr;border-top:1px solid #293829;border-bottom:1px solid #293829;background:#0a100a}
+.hack-metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #293829;border-bottom:1px solid #293829;background:#0a100a}
 .hack-metrics>div{display:grid;gap:6px;padding:24px 26px;border-right:1px solid #293829}.hack-metrics>div:last-child{border-right:0}
 .hack-metrics strong{color:#c8ff83;font:700 25px "Space Grotesk",sans-serif}.hack-metrics span{color:#82917b;font:10px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
 .hack-domains{padding:100px 0 90px}.hack-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:34px}
