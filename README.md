@@ -6,7 +6,7 @@ The web interface for the **Enterprise Offensive Security Program (EOSP)**, buil
 
 - Public landing page and browser-only learner sign-in / profile creation.
 - Responsive workspace with collapsible desktop navigation and mobile navigation.
-- Four-domain catalogue with all 16 detailed lessons bundled into the static frontend.
+- Five-domain catalogue with all 22 detailed lessons bundled into the static frontend.
 - Structured lesson reader with headings, lists, tables, code examples, objectives, takeaways, and safe activities.
 - Browser-local progress, practice knowledge checks, bookmarks, assignments, and learning history.
 - Instructor review and content-proposal workflows simulated locally.
