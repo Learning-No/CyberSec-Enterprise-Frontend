@@ -1,6 +1,6 @@
 export type ModuleSummary = {
   id: string;
-  domain: "vapt" | "enterprise" | "red-team" | "ai-security";
+  domain: "vapt" | "advanced-penetration-testing" | "enterprise" | "red-team" | "ai-security";
   title: string;
   level: string;
   objectives: string[];
