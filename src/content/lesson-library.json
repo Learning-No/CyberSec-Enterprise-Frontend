@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "generatedFrom": "CyberSec-Enterprise-Content/feature/vapt-foundation-and-advanced-curriculum",
   "lessons": [
     {
@@ -1532,8 +1532,8 @@
     },
     {
       "id": "advanced-web-application-security-assessment",
-      "title": "Advanced Web Application Security Assessment",
-      "domain": "vapt",
+      "title": "Web Application Penetration Testing",
+      "domain": "advanced-penetration-testing",
       "level": "advanced",
       "prerequisites": [
         "web-security-foundations",
@@ -1548,6 +1548,10 @@
       ],
       "summary": "This module extends Web Security Foundations into a structured, professional review of application controls. It teaches vulnerability recognition, safe validation planning, evidence quality, and remediation. It does not provide exploit payloads, bypass recipes, or instructions for attacking live applications. Exercises use synthetic request records, code-review excerpts, and isolated instructor-provided applications only.",
       "sections": [
+        {
+          "title": "Official curriculum outline",
+          "body": "1. OWASP Top 10 — Deep Exploitation\n2. Cross-Site Scripting (Stored, Reflected, DOM-based)\n3. Business Logic Vulnerabilities\n4. XML External Entity (XXE) Attacks\n5. File Upload & Path Traversal Exploitation\n6. SQL Injection (Advanced, Blind, Out-of-Band)\n7. Authentication & Session Management Attacks\n8. Server-Side Request Forgery (SSRF)\n9. Insecure Deserialization\n10. Burp Suite Professional — Advanced Workflows\n\nOutcome: Identify, exploit and report critical web vulnerabilities using professional methodology.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+        },
         {
           "title": "1. OWASP risk-based review",
           "body": "Use the current OWASP Top 10 as a risk-awareness framework, not as a checklist that guarantees security. Review access control, cryptographic practices, injection, insecure design, security configuration, vulnerable components, authentication failures, integrity failures, logging/monitoring, and server-side request risks. Map each observation to the application's architecture and business purpose.\n\nA finding should identify the affected trust boundary, expected control, observed evidence, impact, and fix. Confirm the relevant OWASP edition and application context before citing a category."
@@ -1601,8 +1605,8 @@
     },
     {
       "id": "advanced-api-security-assessment",
-      "title": "Advanced API Security Assessment",
-      "domain": "vapt",
+      "title": "API Security Testing",
+      "domain": "advanced-penetration-testing",
       "level": "advanced",
       "prerequisites": [
         "api-security-foundations",
@@ -1617,6 +1621,10 @@
       ],
       "summary": "APIs connect applications, services, and data. This module develops a systematic approach to reviewing REST and GraphQL security controls. It emphasizes authorization, data minimization, safe schema design, token handling, and evidence quality. Exercises use fictional API specifications and synthetic request/response records only.",
       "sections": [
+        {
+          "title": "Official curriculum outline",
+          "body": "1. REST & GraphQL API Enumeration\n2. OWASP API Security Top 10\n3. Broken Object / Function Level Authorization (BOLA / BFLA)\n4. API Rate Limiting & Mass Assignment Attacks\n5. JWT Exploitation\n6. Postman / Insomnia for API Testing\n\nOutcome: Run end-to-end offensive assessments on enterprise REST & GraphQL APIs.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+        },
         {
           "title": "1. API inventory and trust boundaries",
           "body": "An API inventory should record service owner, business purpose, environment, version, data classification, authentication method, consumer, and lifecycle status. Identify public, partner, internal, and administrative interfaces. Review whether documentation matches deployed design using approved records supplied by the owner."
@@ -1666,8 +1674,8 @@
     },
     {
       "id": "advanced-network-security-assessment",
-      "title": "Advanced Network Security Assessment",
-      "domain": "vapt",
+      "title": "Network Penetration Testing",
+      "domain": "advanced-penetration-testing",
       "level": "advanced",
       "prerequisites": [
         "network-security-foundations",
@@ -1682,6 +1690,10 @@
       ],
       "summary": "This module builds on Network Security Foundations with a deeper review of enterprise network design and control effectiveness. It covers reconnaissance concepts, service inventory, segmentation, remote access, network monitoring, and reporting. It does not teach intrusion, service exploitation, or evasion of security monitoring. All evidence is pre-generated or provided by an instructor for an isolated lab.",
       "sections": [
+        {
+          "title": "Official curriculum outline",
+          "body": "1. Network Reconnaissance & Enumeration\n2. Service & Version Exploitation\n3. VPN & VLAN Attacks\n4. Nmap Advanced Scanning Techniques\n5. Firewall & IDS/IPS Evasion\n6. Metasploit Framework — Enterprise Usage\n\nOutcome: Map enterprise networks, evade perimeter defences and exploit exposed services.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+        },
         {
           "title": "1. Network assessment planning",
           "body": "Confirm written authorization, exact network ranges and assets, allowed assessment methods, time windows, rate limits, exclusions, emergency contacts, and stop conditions. Verify that the inventory is current and that each asset has an owner. Do not infer permission from network reachability."
@@ -1727,8 +1739,8 @@
     },
     {
       "id": "advanced-android-application-security-assessment",
-      "title": "Advanced Android Application Security Assessment",
-      "domain": "vapt",
+      "title": "Android Application Penetration Testing",
+      "domain": "advanced-penetration-testing",
       "level": "advanced",
       "prerequisites": [
         "android-security-foundations",
@@ -1743,6 +1755,10 @@
       ],
       "summary": "This module extends Android Security Foundations into a structured mobile application review. It covers package structure, component exposure, data protection, communication, build assurance, and analysis evidence. Use only an instructor-provided test build and synthetic profile. Do not inspect another person's device, bypass device protections, or access real private data.",
       "sections": [
+        {
+          "title": "Official curriculum outline",
+          "body": "1. Android Architecture & APK Structure\n2. Insecure Data Storage & Communication\n3. Root Detection & SSL Pinning Bypass\n4. Static & Dynamic Analysis\n5. Reverse Engineering with JADX / Frida\n6. Mobile Security Testing Framework (MobSF)\n\nOutcome: Reverse-engineer APKs and exploit mobile client-side vulnerabilities.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+        },
         {
           "title": "1. Android architecture and APK structure",
           "body": "Understand the Android application package (APK), manifest, resources, bytecode, native libraries, signing metadata, and bundled dependencies. The manifest describes components, permissions, and application configuration. A review should compare declarations with documented feature requirements and identify unnecessary exposure."
@@ -1784,8 +1800,8 @@
     },
     {
       "id": "advanced-infrastructure-security-assessment",
-      "title": "Advanced Infrastructure Security Assessment",
-      "domain": "vapt",
+      "title": "Infrastructure Penetration Testing",
+      "domain": "advanced-penetration-testing",
       "level": "advanced",
       "prerequisites": [
         "infrastructure-security-foundations",
@@ -1801,6 +1817,10 @@
       ],
       "summary": "This module develops an evidence-led approach to reviewing enterprise infrastructure. It covers reconnaissance as an inventory activity, common service assurance, vulnerability scanning, privilege boundaries, and client reporting. It does not teach unauthorized access, privilege escalation procedures, or exploitation of exposed services. Use fictional inventories, sanitized scan reports, and instructor-approved isolated environments.",
       "sections": [
+        {
+          "title": "Official curriculum outline",
+          "body": "1. Infrastructure Reconnaissance\n2. Exploitation of Common Enterprise Services\n3. Report Writing for Enterprise Clients\n4. Vulnerability Scanning (Nessus / OpenVAS)\n5. Privilege Escalation Techniques\n\nOutcome: Breach external infrastructure and deliver client-ready VAPT reports.\n\nAll practical learning uses explicitly authorized, isolated environments and synthetic evidence. Topics involving exploitation, bypass, evasion, or privilege boundaries are covered as safe conceptual review, control validation, defensive analysis, and reporting—not as operational instructions against real systems."
+        },
         {
           "title": "1. Infrastructure scope and inventory",
           "body": "Confirm written approval, asset ownership, environment, network zone, business purpose, exclusions, and change restrictions. An infrastructure inventory should include operating system and service versions, support status, data classification, dependencies, and accountable owners.\n\nReconcile discrepancies with the asset owner. An unknown host or service is not permission to investigate it."
