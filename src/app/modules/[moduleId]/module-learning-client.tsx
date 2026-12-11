@@ -72,11 +72,11 @@ export default function ModuleLearningPage({ moduleId }: { moduleId: string }) {
   if (!lesson) return <main className="workspace"><section className="panel"><h1>Lesson not found</h1><p className="muted">This lesson is not included in the current published curriculum.</p><Link className="text-link" href="/modules">Back to curriculum</Link></section></main>;
 
   const displayLesson = moduleData ?? lesson;
-  const domainTitle = ({vapt:"VAPT",enterprise:"Enterprise Offensive Security","red-team":"Red Team Operations","ai-security":"AI & LLM Security"} as const)[displayLesson.domain];
+  const domainTitle = ({vapt:"VAPT","advanced-penetration-testing":"Advanced Penetration Testing",enterprise:"Enterprise Offensive Security","red-team":"Red Team Operations","ai-security":"AI & LLM Security"} as const)[displayLesson.domain];
 
   return <main className="workspace lesson-reader">
     <div className="breadcrumbs"><Link href="/modules">Curriculum</Link><span>/</span><span>{domainTitle}</span><span>/</span><span>{lesson.title}</span></div>
-    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {displayLesson.level} · {lesson.estimatedMinutes} min · Curriculum v0.2.0</div><h1>{displayLesson.title}</h1><p className="muted">{displayLesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
+    <div className="page-heading"><div><div className="eyebrow">{domainTitle} · {displayLesson.level} · {lesson.estimatedMinutes} min · Curriculum v0.3.0</div><h1>{displayLesson.title}</h1><p className="muted">{displayLesson.summary}</p></div><span className={completed ? "completion-pill done" : "completion-pill"}>{completed ? "Completed" : "Not completed"}</span></div>
     {progressUnavailable && <p className="note">The lesson service could not load. The bundled local lesson is being shown instead.</p>}
     <section className="panel lesson-objectives"><div className="eyebrow">WHAT YOU WILL LEARN · {lesson.estimatedMinutes} MINUTES</div><h2>Learning objectives</h2>{lesson.prerequisites.length > 0 && <p className="muted">Prerequisites: {lesson.prerequisites.join(", ")}</p>}<ul className="objective-list">{displayLesson.objectives.map(item => <li key={item}>{item}</li>)}</ul></section>
     {displayLesson.sections.map((section,index) => <section className="lesson-section" key={section.title}>
