@@ -7,7 +7,6 @@ import { domains, lessons } from "@/content/curriculum";
 
 export default function ModulesPage() {
   const { user, token } = useAuth();
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><p className="muted">Sign in to access your curriculum.</p><Link className="primary-button" href="/login">Sign in</Link></section></main>;
 
   return <main className="workspace curriculum-directory">
     <div className="page-heading"><div><div className="eyebrow">EOSP / LEARNING DIRECTORY</div><h1>Choose a learning path</h1><p className="muted">Each domain has its own dedicated workspace. Open one to see only its modules, objectives and progress.</p></div><Link className="secondary-button" href="/progress">View progress</Link></div>
