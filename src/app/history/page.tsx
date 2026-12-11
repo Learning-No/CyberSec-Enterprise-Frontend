@@ -15,7 +15,6 @@ export default function LearningHistoryPage() {
     if (!token) { setLoading(false); return; }
     getLearningHistory(token).then(setItems).catch(e => setError(e instanceof Error ? e.message : "Unable to load learning history.")).finally(() => setLoading(false));
   }, [token]);
-  if (!user || !token) return <main className="workspace"><section className="panel"><h1>Sign in required</h1><Link className="primary-button" href="/login">Sign in</Link></section></main>;
   return <main className="workspace">
     <div className="page-heading"><div><div className="eyebrow">Learning activity</div><h1>Learning history</h1><p className="muted">Your recorded module completions and latest assessment scores.</p></div><Link className="secondary-button" href="/progress">Progress overview</Link></div>
     {loading && <p className="muted">Loading activity…</p>}{error && <p className="form-error">{error}</p>}
