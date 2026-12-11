@@ -46,11 +46,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       { label: "Progress", href: "/progress", icon: Activity },
       { label: "Learning history", href: "/history", icon: Clock3 },
     ]},
-    ...(activeUser.role === "instructor" || user.role === "admin" ? [{ label: "INSTRUCTOR", items: [
+    ...(activeUser.role === "instructor" || activeUser.role === "admin" ? [{ label: "INSTRUCTOR", items: [
       { label: "Assignment review", href: "/instructor/assignments", icon: FileCheck2 },
       { label: "Content proposals", href: "/instructor/content-proposals", icon: ShieldCheck },
     ]}] : []),
-    ...(user.role === "admin" ? [{ label: "ADMINISTRATION", items: [
+    ...(activeUser.role === "admin" ? [{ label: "ADMINISTRATION", items: [
       { label: "Platform admin", href: "/admin", icon: Users },
     ]}] : []),
   ];
